@@ -147,7 +147,7 @@ export const GUIDE_MEMBRES: GuidePage[] = [
   {
     slug: "solidarite",
     title: "Demander l'aide de solidarité",
-    summary: "Lors d'un événement heureux ou douloureux, l'association verse 50 000 Ar au membre et 25 000 Ar à sa famille proche.",
+    summary: "Lors d'un événement heureux ou douloureux, l'association apporte une aide financière au membre et à sa famille proche.",
     steps: [
       { text: "Sur le « Tableau de bord », bloc « Solidarité », cliquez sur « Déclarer un événement ».", image: "solidarite-1.png" },
       { text: "Choisissez le type d'événement (mariage, naissance, maladie ou hospitalisation, décès), la personne concernée et la date." },

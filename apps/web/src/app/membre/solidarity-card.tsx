@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { AIDE_SOLIDARITE, formatAriary, SOLIDARITE_CONCERNE, SOLIDARITE_EVENEMENTS } from "@pride/shared";
+import { formatAriary, SOLIDARITE_CONCERNE, SOLIDARITE_EVENEMENTS } from "@pride/shared";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
 import { FormMessage, Input, RequiredLegend, Select, Textarea } from "@/components/ui/field";
@@ -21,7 +21,7 @@ export function SolidarityCard({ requests }: { requests: SolidarityItem[] }) {
         <div>
           <h2 className="text-[22px] font-bold">Solidarité</h2>
           <p className="text-[15px] text-muted">
-            Un événement heureux ou douloureux ? Déclarez-le : {formatAriary(AIDE_SOLIDARITE.membre)} pour le membre, {formatAriary(AIDE_SOLIDARITE.famille)} pour sa famille proche.
+            Un événement heureux ou douloureux ? Déclarez-le : l'association apporte une aide financière au membre et à sa famille proche.
           </p>
         </div>
         {opened === 0 && (

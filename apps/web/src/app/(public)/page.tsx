@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AIDE_SOLIDARITE, formatAriary } from "@pride/shared";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, Eyebrow } from "@/components/ui/card";
 
@@ -152,7 +151,7 @@ export default function HomePage() {
             <div className="flex flex-[1_1_420px] flex-col gap-2">
               <h3 className="text-[22px] font-bold">PRIDe est aussi une famille</h3>
               <p className="text-[#3a4740]">
-                Lors d'un événement heureux ou douloureux touchant un membre, l'association lui verse {formatAriary(AIDE_SOLIDARITE.membre)}, et {formatAriary(AIDE_SOLIDARITE.famille)} à sa famille proche. En cas de décès, deux représentants assistent à l'enterrement, aux frais de l'association.
+                Lors d'un événement heureux ou douloureux touchant un membre, l'association lui apporte une aide financière, ainsi qu'à sa famille proche. En cas de décès, deux représentants assistent à l'enterrement, aux frais de l'association.
               </p>
             </div>
             <ButtonLink href="/adhesion#avantages" variant="outline">Voir les avantages membres</ButtonLink>

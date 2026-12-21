@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, db, desc, eq, gte, inArray, schema } from "@pride/db";
-import { AIDE_SOLIDARITE, assistantIntent, formatAriary, MESSAGE_RECIPIENTS, type MandateRole, type MessageRecipient } from "@pride/shared";
+import { assistantIntent, formatAriary, MESSAGE_RECIPIENTS, type MandateRole, type MessageRecipient } from "@pride/shared";
 import { validateFile } from "./applications";
 import { responsableEmails } from "./commissions";
 import { ensureDues, listDues } from "./dues";
@@ -96,7 +96,7 @@ async function assistantReply(member: Member, question: string): Promise<Reply> 
     }
     case "SOLIDARITE":
       return {
-        body: `Lors d'un événement heureux ou douloureux, l'association verse ${formatAriary(AIDE_SOLIDARITE.membre)} au membre et ${formatAriary(AIDE_SOLIDARITE.famille)} à sa famille proche (règlement intérieur, art. 6). En cas de décès, deux représentants assistent à l'enterrement, aux frais de l'association.`,
+        body: `Lors d'un événement heureux ou douloureux, l'association apporte une aide financière au membre et à sa famille proche (règlement intérieur, art. 6). En cas de décès, deux représentants assistent à l'enterrement, aux frais de l'association.`,
         links: [{ label: "Déclarer un événement", href: "/membre#solidarite" }],
       };
     case "AG": {
