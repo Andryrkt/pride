@@ -233,7 +233,8 @@ async function main() {
     // Demandes à traiter côté dirigeants (fictives), une seule fois même si le seed est relancé
     if (!(await db.query.applications.findFirst())) {
       await db.insert(s.applications).values({
-        reference: `C-${now.getFullYear()}-0001`,
+        // Numéro pris au même compteur que les vraies candidatures (applications.ts), sinon la première candidature reçoit le même.
+        reference: `C-${now.getFullYear()}-${String(await nextCounter(`application-${now.getFullYear()}`)).padStart(4, "0")}`,
         lastName: "RAKOTO",
         firstNames: "Exemple (candidat fictif)",
         birthDate: new Date("1998-04-12"),
