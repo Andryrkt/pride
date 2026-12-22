@@ -17,6 +17,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     tips: [
       "Chaque action d'un dirigeant est enregistrée dans le journal de l'application (qui, quoi, quand).",
       "Un mandat terminé retire l'accès à l'espace dirigeants le lendemain de sa date de fin.",
+      "Finances (journal, cotisations, dépenses, budget, numéros mobile money) : voir le Guide Finances, dans l'Aide.",
     ],
     links: [{ label: "Espace dirigeants", href: "/dirigeants" }],
   },
@@ -165,6 +166,25 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     links: [{ label: "Actualités et événements", href: "/dirigeants/actualites" }],
   },
   {
+    slug: "documents-officiels",
+    title: "Publier un document officiel",
+    summary: "Statuts, règlement intérieur, procès-verbaux, rapports : publiés en PDF, pour tout le monde ou pour les membres seulement.",
+    steps: [
+      { text: "Ouvrez « Documents officiels ». Dans « Publier un document », choisissez le type : statuts, règlement intérieur, document de présentation, procès-verbal, rapport d'activité ou financier, autre document." },
+      { text: "Renseignez le titre, une description si besoin (ex. : version modifiée par l'AG extraordinaire) et la date d'adoption (date de l'AG ou de la réunion)." },
+      { text: "Dans « Visible par », choisissez « Tout le monde » (site public et espace membres) ou « Membres seulement »." },
+      { text: "Joignez le fichier PDF (10 Mo maximum)." },
+      { text: "Laissez cochée « Prévenir les membres » pour publier une actualité et envoyer un e-mail à tous les membres actifs. Cliquez sur « Publier »." },
+    ],
+    tips: [
+      "Statuts, règlement intérieur et document de présentation : une nouvelle version archive l'ancienne. Les archives restent consultables, jamais supprimées.",
+      "« Retirer » archive un document : il n'est plus affiché comme en vigueur, mais il n'est pas supprimé.",
+      "Le procès-verbal d'une AG est publié automatiquement, en PDF et pour les membres seulement, à la clôture de la séance ou au constat de carence.",
+      "Réservé à la Secrétaire générale, au conseil d'administration et à l'administrateur.",
+    ],
+    links: [{ label: "Documents officiels", href: "/dirigeants/documents" }],
+  },
+  {
     slug: "commissions",
     title: "Commissions : responsables, équipes, demandes",
     summary: "Les responsables de commission sont désignés pour un an par le CA, le Coordonnateur ou l'administrateur.",
@@ -192,27 +212,6 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
       { label: "Solidarité", href: "/dirigeants/solidarite" },
       { label: "Offres des membres", href: "/dirigeants/offres" },
       { label: "Propositions des membres", href: "/dirigeants/propositions" },
-    ],
-  },
-  {
-    slug: "paiements-mobile-money",
-    title: "Numéros mobile money et paiements à vérifier",
-    summary: "Les membres envoient l'argent aux numéros de l'association et le déclarent ; le comptable ou le Trésorier le vérifie avant le reçu.",
-    steps: [
-      { text: "Dans Finances › « Numéros mobile money », renseignez le numéro et le nom du titulaire pour chaque opérateur. Sans numéro, l'opérateur n'est pas proposé aux membres. Réservé au Trésorier et au CA." },
-      { text: "À chaque déclaration, le comptable et le Trésorier reçoivent un e-mail. Ouvrez Finances › « Paiements à vérifier »." },
-      { text: "Sur le compte de l'association, contrôlez la référence et le montant. La capture jointe ne remplace pas ce contrôle." },
-      { text: "Si l'argent est bien arrivé, cliquez sur « Argent reçu : confirmer » : le reçu est créé et la recette s'inscrit au journal." },
-      { text: "Sinon, ouvrez « Refuser ce paiement » et indiquez le motif : le membre est prévenu et ses mois redeviennent à payer." },
-    ],
-    tips: [
-      "Tant que le poste de Trésorier est vacant, le Coordonnateur le remplace, ici comme pour la signature des pièces de dépense.",
-      "Personne ne vérifie son propre paiement : une autre personne doit s'en charger.",
-      "Chaque changement de numéro est tracé et signalé par e-mail à l'association.",
-    ],
-    links: [
-      { label: "Paiements à vérifier", href: "/finances/verifier" },
-      { label: "Numéros mobile money", href: "/finances/numeros" },
     ],
   },
   {

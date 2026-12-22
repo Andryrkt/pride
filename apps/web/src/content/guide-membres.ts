@@ -20,6 +20,7 @@ export const GUIDE_MEMBRES: GuidePage[] = [
       "Il n'est pas possible de créer un compte soi-même : il faut d'abord déposer sa candidature dans « Devenir membre ».",
       "Vous n'avez pas donné d'e-mail lors de votre candidature ? Contactez le Secrétariat général pour qu'il ajoute votre adresse.",
       "Sur un ordinateur partagé, décochez « Rester connecté » et pensez à vous déconnecter : cliquez sur votre nom en haut à droite, puis « Déconnexion ».",
+      "Après 15 minutes sans activité (souris, clavier, toucher), le site vous déconnecte pour protéger votre compte. Une minute avant, un message vous le propose : cliquez sur « Rester connecté » pour continuer. Après une déconnexion, reconnectez-vous : vous revenez sur la page que vous aviez quittée.",
     ],
   },
   {
