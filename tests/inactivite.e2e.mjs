@@ -17,7 +17,12 @@ const MIN = 60_000;
 /** Session ouverte par l'API de connexion, sans navigateur (comme l'application mobile). */
 async function session(email) {
   const ctx = await request.newContext({ baseURL: BASE, timeout: 240_000, maxRedirects: 0, extraHTTPHeaders: { Origin: BASE } });
-  const r = await ctx.post("/api/auth/sign-in/email", { data: { email, password: "PrideDemo2026!" } });
+  let r = await ctx.post("/api/auth/sign-in/email", { data: { email, password: "PrideDemo2026!" } });
+  // Better Auth limite les connexions rapprochées (3 en 10 secondes) : on attend la fin de la fenêtre.
+  for (let i = 0; r.status() === 429 && i < 3; i++) {
+    await new Promise((ok) => setTimeout(ok, 11_000));
+    r = await ctx.post("/api/auth/sign-in/email", { data: { email, password: "PrideDemo2026!" } });
+  }
   if (!r.ok()) fail(`connexion de ${email} : ${r.status()}`);
   return ctx;
 }
