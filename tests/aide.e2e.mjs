@@ -21,14 +21,16 @@ async function login(email, landing = "/membre") {
     await page.fill("#email", email);
     await page.fill("#password", "PrideDemo2026!");
     // Better Auth limite les connexions rapprochées : on réessaie après « Trop de tentatives » ; tout autre message fait échouer le test.
+    // Message d'erreur du formulaire (Next.js ajoute aussi un élément role="alert" vide, à ignorer).
+    const error = page.locator("form p[role=alert]");
     for (let i = 0; ; i++) {
       await page.getByRole("button", { name: "Se connecter" }).click();
       const outcome = await Promise.race([
         page.waitForURL(`${BASE}${landing}`, { timeout: 60_000 }).then(() => "ok"),
-        page.getByRole("alert").waitFor({ timeout: 60_000 }).then(() => "alert"),
+        error.waitFor({ timeout: 60_000 }).then(() => "alert"),
       ]).catch(() => "timeout");
       if (outcome === "ok") break;
-      const message = outcome === "alert" ? await page.getByRole("alert").innerText() : `toujours sur ${page.url()}`;
+      const message = outcome === "alert" ? await error.innerText() : `toujours sur ${page.url()}`;
       if (i >= 3 || !message.includes("Trop de tentatives")) fail(`connexion de ${email} : ${message}`);
       await page.waitForTimeout(11_000);
     }
