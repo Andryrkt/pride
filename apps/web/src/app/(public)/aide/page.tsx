@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { Bug, BookOpen, CircleHelp, ShieldCheck, UserPlus } from "lucide-react";
+import { Bug, BookOpen, CircleHelp, Landmark, ShieldCheck, UserPlus } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { GUIDES } from "@/content/guides";
+import { canReadGuide } from "@/lib/help";
 import { getViewer } from "@/lib/session";
 
 export const metadata = { title: "Aide" };
 
-const ICONS = { candidats: UserPlus, membres: BookOpen, dirigeants: ShieldCheck };
+const ICONS = { candidats: UserPlus, membres: BookOpen, dirigeants: ShieldCheck, finances: Landmark };
 
 export default async function HelpHome() {
   const viewer = await getViewer();
-  // Le guide des dirigeants n'apparaît qu'aux dirigeants connectés.
-  const guides = (Object.keys(GUIDES) as (keyof typeof GUIDES)[]).filter((k) => !GUIDES[k].dirigeants || viewer?.isDirigeant);
+  // Les guides réservés (dirigeants, Finances) n'apparaissent qu'aux personnes qui peuvent les ouvrir.
+  const guides = (Object.keys(GUIDES) as (keyof typeof GUIDES)[]).filter((k) => canReadGuide(GUIDES[k].acces, viewer));
   return (
     <>
       <PageHero eyebrow="Aide" title="Guides d'utilisation">

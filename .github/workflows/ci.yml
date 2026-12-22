@@ -47,3 +47,4 @@ jobs:
           (cd apps/web && pnpm start &) && sleep 8
           pnpm test:e2e
           node tests/inactivite.e2e.mjs
+          node tests/aide.e2e.mjs
