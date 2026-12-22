@@ -1,5 +1,9 @@
 // Captures d'écran des guides (apps/web/public/aide/<guide>), prises sur les données de démonstration (fictives).
 // À relancer quand l'interface change : node tests/captures-aide.mjs   (site lancé, base avec démo)
+// GUIDES=finances,dirigeants : seulement ces guides (par défaut : tous).
+// Le guide Finances ajoute au besoin des données fictives (une recette, une pièce de dépense, un brouillon de budget),
+// pour que les pages ne soient pas vides : à lancer sur une base de démonstration, jamais en production.
+// Sans Chromium sur le poste : workflow GitHub « Captures des guides » (.github/workflows/captures-aide.yml).
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import sharp from "sharp";
@@ -7,9 +11,14 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 // CHROMIUM_PATH : utiliser un Chromium déjà installé au lieu de « playwright install ».
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const dir = (guide) => decodeURIComponent(new URL(`../apps/web/public/aide/${guide}/`, import.meta.url).pathname).replace(/^\/([A-Z]:)/, "$1");
-for (const g of ["candidats", "membres", "dirigeants"]) await mkdir(dir(g), { recursive: true });
+const ALL = ["candidats", "membres", "dirigeants", "finances"];
+const only = process.env.GUIDES ? process.env.GUIDES.split(",").map((g) => g.trim()).filter(Boolean) : ALL;
+for (const g of only) if (!ALL.includes(g)) throw new Error(`GUIDES : guide inconnu « ${g} » (${ALL.join(", ")})`);
+const want = (g) => only.includes(g);
+for (const g of only) await mkdir(dir(g), { recursive: true });
 
-async function session(email) {
+/** `landing` : page d'arrivée après la connexion (le comptable arrive sur /finances). */
+async function session(email, landing = "/membre") {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   ctx.setDefaultTimeout(120_000);
   // L'indicateur de développement de Next.js n'existe pas en production : on le masque sur les captures.
@@ -19,8 +28,20 @@ async function session(email) {
     await page.goto(`${BASE}/connexion`);
     await page.fill("#email", email);
     await page.fill("#password", "PrideDemo2026!");
-    await page.getByRole("button", { name: "Se connecter" }).click();
-    await page.waitForURL(`${BASE}/membre`);
+    // Better Auth limite les connexions rapprochées : on réessaie après « Trop de tentatives » ; tout autre échec arrête le script.
+    const error = page.locator("form p[role=alert]");
+    for (let i = 0; ; i++) {
+      await page.getByRole("button", { name: "Se connecter" }).click();
+      const outcome = await Promise.race([
+        page.waitForURL(`${BASE}${landing}`, { timeout: 60_000 }).then(() => "ok"),
+        error.waitFor({ timeout: 60_000 }).then(() => "alert"),
+      ]).catch(() => "timeout");
+      if (outcome === "ok") break;
+      const message = outcome === "alert" ? await error.innerText() : `toujours sur ${page.url()}`;
+      if (i >= 3 || !message.includes("Trop de tentatives")) throw new Error(`connexion de ${email} : ${message}`);
+      console.log(`… ${email} : trop de tentatives, nouvel essai dans 11 s`);
+      await page.waitForTimeout(11_000);
+    }
   }
   const shot = async (guide, name, target = page) => {
     await page.waitForLoadState("networkidle");
@@ -31,7 +52,7 @@ async function session(email) {
 }
 
 // --- Candidats (sans connexion) ------------------------------------------------
-{
+if (want("candidats")) {
   const { page, shot } = await session();
   await page.goto(`${BASE}/adhesion`);
   await shot("candidats", "candidature-1.png");
@@ -42,13 +63,13 @@ async function session(email) {
 }
 
 // --- Membres ---------------------------------------------------------------------
-{
+if (want("membres")) {
   const { page, shot } = await session();
   await page.goto(`${BASE}/connexion`);
   await shot("membres", "connexion-1.png");
   await page.close();
 }
-{
+if (want("membres")) {
   const { page, shot } = await session("membre@pride.local");
   await page.goto(`${BASE}/membre/cotisations`);
   await shot("membres", "cotisations-1.png");
@@ -83,7 +104,7 @@ async function session(email) {
 }
 
 // --- Dirigeants ------------------------------------------------------------------
-{
+if (want("dirigeants")) {
   const { page, shot } = await session("admin@pride.local");
   await page.goto(`${BASE}/dirigeants`);
   await shot("dirigeants", "espace-1.png");
@@ -105,11 +126,79 @@ async function session(email) {
   await shot("dirigeants", "messagerie-1.png");
   await page.close();
 }
-{
+if (want("dirigeants")) {
   // L'administrateur ne décide pas des aides : capture avec un membre du CA.
   const { page, shot } = await session("ca@pride.local");
   await page.goto(`${BASE}/dirigeants/solidarite`);
   await shot("dirigeants", "solidarite-1.png");
+  await page.close();
+}
+
+// --- Finances --------------------------------------------------------------------
+if (want("finances")) {
+  // Le comptable : il enregistre les recettes, les encaissements et les pièces de dépense, et prépare le budget.
+  const { page, shot } = await session("comptable@pride.local", "/finances");
+  const absent = async (text) => (await page.getByText(text).count()) === 0;
+
+  await page.goto(`${BASE}/finances/journal`);
+  if (await absent("Don d'un partenaire (exemple fictif)")) {
+    await page.fill("#label", "Don d'un partenaire (exemple fictif)");
+    await page.locator("#account").selectOption("DONS");
+    await page.fill("#amount", "150000");
+    await page.fill("#pieceRef", "REC-0001");
+    await page.getByRole("button", { name: "Enregistrer la recette" }).click();
+    await page.getByText("Don d'un partenaire (exemple fictif)").first().waitFor();
+  }
+  // L'écriture dans le journal, avec « Validée · verrouillée » et la rectification.
+  await page.goto(`${BASE}/finances/journal`);
+  await page.locator("table").getByText("Don d'un partenaire (exemple fictif)").first().scrollIntoViewIfNeeded();
+  await shot("finances", "journal-1.png");
+
+  await page.goto(`${BASE}/finances/encaisser`);
+  // Fiche fictive de démonstration (jamais un vrai membre : la capture montre ses mois à payer).
+  const fanja = await page.locator("select[name=membre] option", { hasText: "Fanja (démo)" }).first().getAttribute("value");
+  await page.locator("select[name=membre]").selectOption(fanja);
+  await page.getByRole("button", { name: "Afficher ses échéances" }).click();
+  await page.waitForURL(/membre=/);
+  await shot("finances", "especes-1.png");
+
+  await page.goto(`${BASE}/finances/depenses`);
+  if (await absent("Fournitures pour la formation (exemple fictif)")) {
+    await page.fill("#label", "Fournitures pour la formation (exemple fictif)");
+    await page.locator("#imputation").selectOption("acc:FONCTIONNEMENT");
+    await page.fill("#amount", "30000");
+    await page.getByRole("button", { name: "Préparer la pièce" }).last().click();
+    await page.getByText("Fournitures pour la formation (exemple fictif)").first().waitFor();
+  }
+  await shot("finances", "depenses-1.png");
+
+  await page.goto(`${BASE}/finances/budget`);
+  const prepare = page.getByRole("button", { name: /^Préparer le budget/ });
+  if (await prepare.count()) {
+    await prepare.click();
+    await page.getByText("Ajouter ou modifier une ligne").waitFor();
+  }
+  if (await absent("Ateliers de formation (exemple fictif)")) {
+    await page.locator("#account").selectOption("ACTIVITES_DEPENSES");
+    await page.fill("#label", "Ateliers de formation (exemple fictif)");
+    await page.fill("#amount", "400000");
+    await page.getByRole("button", { name: "Enregistrer la ligne" }).click();
+    await page.getByText("Ateliers de formation (exemple fictif)").first().waitFor();
+  }
+  await page.goto(`${BASE}/finances/budget`);
+  await shot("finances", "budget-1.png");
+
+  await page.goto(`${BASE}/finances/livre`);
+  await shot("finances", "livre-1.png");
+  await page.goto(`${BASE}/finances`);
+  await shot("finances", "espace-1.png");
+  await page.close();
+}
+if (want("finances")) {
+  // Numéros mobile money : modifiables par le Trésorier (ici le Coordonnateur, qui le remplace) et le CA, pas par le comptable.
+  const { page, shot } = await session("coordonnateur@pride.local");
+  await page.goto(`${BASE}/finances/numeros`);
+  await shot("finances", "numeros-1.png");
   await page.close();
 }
 
