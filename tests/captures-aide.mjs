@@ -143,16 +143,21 @@ if (want("finances")) {
   await page.goto(`${BASE}/finances/journal`);
   if (await absent("Don d'un partenaire (exemple fictif)")) {
     await page.fill("#label", "Don d'un partenaire (exemple fictif)");
-    await page.locator("#account").selectOption({ index: 1 });
+    await page.locator("#account").selectOption("DONS");
     await page.fill("#amount", "150000");
     await page.fill("#pieceRef", "REC-0001");
     await page.getByRole("button", { name: "Enregistrer la recette" }).click();
     await page.getByText("Don d'un partenaire (exemple fictif)").first().waitFor();
   }
+  // L'écriture dans le journal, avec « Validée · verrouillée » et la rectification.
+  await page.goto(`${BASE}/finances/journal`);
+  await page.locator("table").getByText("Don d'un partenaire (exemple fictif)").first().scrollIntoViewIfNeeded();
   await shot("finances", "journal-1.png");
 
   await page.goto(`${BASE}/finances/encaisser`);
-  await page.locator("select[name=membre]").selectOption({ index: 1 });
+  // Fiche fictive de démonstration (jamais un vrai membre : la capture montre ses mois à payer).
+  const fanja = await page.locator("select[name=membre] option", { hasText: "Fanja (démo)" }).first().getAttribute("value");
+  await page.locator("select[name=membre]").selectOption(fanja);
   await page.getByRole("button", { name: "Afficher ses échéances" }).click();
   await page.waitForURL(/membre=/);
   await shot("finances", "especes-1.png");
@@ -160,7 +165,7 @@ if (want("finances")) {
   await page.goto(`${BASE}/finances/depenses`);
   if (await absent("Fournitures pour la formation (exemple fictif)")) {
     await page.fill("#label", "Fournitures pour la formation (exemple fictif)");
-    await page.locator("#imputation").selectOption(await page.locator('#imputation option[value^="acc:"]').first().getAttribute("value"));
+    await page.locator("#imputation").selectOption("acc:FONCTIONNEMENT");
     await page.fill("#amount", "30000");
     await page.getByRole("button", { name: "Préparer la pièce" }).last().click();
     await page.getByText("Fournitures pour la formation (exemple fictif)").first().waitFor();
@@ -174,12 +179,13 @@ if (want("finances")) {
     await page.getByText("Ajouter ou modifier une ligne").waitFor();
   }
   if (await absent("Ateliers de formation (exemple fictif)")) {
-    await page.locator("#account").selectOption({ index: 1 });
+    await page.locator("#account").selectOption("ACTIVITES_DEPENSES");
     await page.fill("#label", "Ateliers de formation (exemple fictif)");
     await page.fill("#amount", "400000");
     await page.getByRole("button", { name: "Enregistrer la ligne" }).click();
     await page.getByText("Ateliers de formation (exemple fictif)").first().waitFor();
   }
+  await page.goto(`${BASE}/finances/budget`);
   await shot("finances", "budget-1.png");
 
   await page.goto(`${BASE}/finances/livre`);
