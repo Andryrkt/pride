@@ -119,7 +119,7 @@ if (want("dirigeants")) {
 }
 if (want("dirigeants")) {
   /** L'encadré (Card) qui contient ce titre : la capture ne montre pas le reste de la fiche. */
-  const card = (page, title) => page.getByRole("heading", { name: title, exact: true }).locator("xpath=..");
+  const card = (page, title) => page.getByRole("heading", { name: title, exact: true }).locator("xpath=ancestor::div[contains(@class, 'rounded-2xl')][1]");
   const { page, shot } = await session("admin@pride.local");
   await page.goto(`${BASE}/dirigeants`);
   await shot("dirigeants", "espace-1.png");
