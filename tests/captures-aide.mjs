@@ -28,8 +28,20 @@ async function session(email, landing = "/membre") {
     await page.goto(`${BASE}/connexion`);
     await page.fill("#email", email);
     await page.fill("#password", "PrideDemo2026!");
-    await page.getByRole("button", { name: "Se connecter" }).click();
-    await page.waitForURL(`${BASE}${landing}`);
+    // Better Auth limite les connexions rapprochées : on réessaie après « Trop de tentatives » ; tout autre échec arrête le script.
+    const error = page.locator("form p[role=alert]");
+    for (let i = 0; ; i++) {
+      await page.getByRole("button", { name: "Se connecter" }).click();
+      const outcome = await Promise.race([
+        page.waitForURL(`${BASE}${landing}`, { timeout: 60_000 }).then(() => "ok"),
+        error.waitFor({ timeout: 60_000 }).then(() => "alert"),
+      ]).catch(() => "timeout");
+      if (outcome === "ok") break;
+      const message = outcome === "alert" ? await error.innerText() : `toujours sur ${page.url()}`;
+      if (i >= 3 || !message.includes("Trop de tentatives")) throw new Error(`connexion de ${email} : ${message}`);
+      console.log(`… ${email} : trop de tentatives, nouvel essai dans 11 s`);
+      await page.waitForTimeout(11_000);
+    }
   }
   const shot = async (guide, name, target = page) => {
     await page.waitForLoadState("networkidle");
