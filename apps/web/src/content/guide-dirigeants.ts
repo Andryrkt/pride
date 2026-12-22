@@ -60,7 +60,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     summary: "Pour une fiche sans compte : les dirigeants enregistrés au démarrage, ou un membre agréé qui n'avait pas d'e-mail.",
     steps: [
       { text: "Ouvrez « Registre des membres », puis la fiche du membre." },
-      { text: "Dans « Accès en ligne » (administrateur et Secrétaire générale), indiquez l'adresse e-mail du membre, puis « Créer l'accès et envoyer le lien »." },
+      { text: "Dans « Accès en ligne » (administrateur et Secrétaire générale), indiquez l'adresse e-mail du membre, puis « Créer l'accès et envoyer le lien ».", image: "acces-1.png" },
       { text: "Le membre reçoit l'e-mail « PRIDe : choisissez votre mot de passe ». Il ouvre le lien (valable 72 heures), choisit son mot de passe, puis se connecte avec son e-mail." },
       { text: "Lien expiré ou e-mail introuvable ? Sur la même fiche, cliquez sur « Renvoyer le lien »." },
     ],
@@ -77,7 +77,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     summary: "L'administrateur enregistre dans l'application les rôles décidés par l'AG (conseil d'administration) et par le CA (bureau exécutif).",
     steps: [
       { text: "Ouvrez « Registre des membres », puis la fiche du membre." },
-      { text: "Dans « Rôles de dirigeant » (visible de l'administrateur seul), choisissez le rôle : président, vice-président, conseiller, coordonnateur, secrétaire générale, trésorier ou administrateur du site. La liste indique qui occupe chaque poste unique, ou « poste vacant »." },
+      { text: "Dans « Rôles de dirigeant » (visible de l'administrateur seul), choisissez le rôle : président, vice-président, conseiller, coordonnateur, secrétaire générale, trésorier ou administrateur du site. La liste indique qui occupe chaque poste unique, ou « poste vacant ».", image: "roles-1.png" },
       { text: "Indiquez la date de début du mandat, puis « Attribuer le rôle ». La fin est calculée : 5 ans pour le CA (art. 11), 1 an pour le bureau (art. 16), sans fin pour un administrateur." },
       { text: "Pour un poste tenu par une seule personne (président, vice-président, bureau), le mandat du titulaire actuel se termine la veille." },
       { text: "Pour retirer un rôle, cliquez sur « Retirer ce rôle » : l'accès à l'espace dirigeants est fermé tout de suite." },
@@ -94,7 +94,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     title: "Suivre l'utilisation du site et déconnecter un utilisateur",
     summary: "L'administrateur voit combien de personnes utilisent l'espace membres, qui est connecté, et peut fermer une session à distance.",
     steps: [
-      { text: "Ouvrez « Utilisation du site » dans le menu (visible de l'administrateur seul). En haut : le nombre de personnes en ligne, puis les utilisateurs différents aujourd'hui, sur 7 jours et sur 30 jours, avec un graphique par jour." },
+      { text: "Ouvrez « Utilisation du site » dans le menu (visible de l'administrateur seul). En haut : le nombre de personnes en ligne, puis les utilisateurs différents aujourd'hui, sur 7 jours et sur 30 jours, avec un graphique par jour.", image: "connexions-1.png" },
       { text: "« À relancer » liste les membres actifs sans compte en ligne et les comptes jamais utilisés : ouvrez la fiche pour donner l'accès ou renvoyer le lien." },
       { text: "Plus bas, la vue « En ligne » montre les personnes actives depuis moins de 15 minutes : nom, e-mail, appareil, heure de connexion et dernière activité." },
       { text: "« Toutes les sessions ouvertes » montre aussi les sessions inactives qui ne sont pas encore expirées (une session dure 30 jours)." },
@@ -103,7 +103,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     tips: [
       "Un téléphone perdu ou un ordinateur partagé resté connecté : « Partout », puis faites changer le mot de passe.",
       "Votre propre session n'a pas de bouton : utilisez « Déconnexion » dans le menu de votre nom.",
-      "La dernière activité est notée toutes les 5 minutes environ. Chaque déconnexion est tracée.",
+      "La dernière activité est notée chaque minute environ. Chaque déconnexion est tracée.",
     ],
     links: [{ label: "Utilisation du site", href: "/dirigeants/connexions" }],
   },
@@ -112,7 +112,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     title: "Traiter les tickets (bugs et améliorations)",
     summary: "Les utilisateurs signalent les bugs et proposent des améliorations ; l'administrateur seul les traite.",
     steps: [
-      { text: "Ouvrez « Tickets » dans le menu (pastille = nouveaux tickets ; un e-mail arrive aussi pour chacun). Filtrez par état (À traiter, Traités) ou par type (Bugs, Améliorations)." },
+      { text: "Ouvrez « Tickets » dans le menu (pastille = nouveaux tickets ; un e-mail arrive aussi pour chacun). Filtrez par état (À traiter, Traités) ou par type (Bugs, Améliorations).", image: "tickets-1.png" },
       { text: "Chaque ticket indique l'auteur, la page concernée, le navigateur et, s'il y en a une, la capture d'écran (cliquez pour l'agrandir)." },
       { text: "« Prendre en charge » passe le ticket « En cours ». « Résolu » (message facultatif) ou « Refuser » (explication obligatoire) le clôt. L'auteur reçoit un e-mail à chaque étape." },
       { text: "« Copier pour GitHub » copie le titre et le détail, prêts à coller dans un ticket du dépôt pour l'équipe de développement." },
@@ -170,7 +170,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     title: "Publier un document officiel",
     summary: "Statuts, règlement intérieur, procès-verbaux, rapports : publiés en PDF, pour tout le monde ou pour les membres seulement.",
     steps: [
-      { text: "Ouvrez « Documents officiels ». Dans « Publier un document », choisissez le type : statuts, règlement intérieur, document de présentation, procès-verbal, rapport d'activité ou financier, autre document." },
+      { text: "Ouvrez « Documents officiels ». Dans « Publier un document », choisissez le type : statuts, règlement intérieur, document de présentation, procès-verbal, rapport d'activité ou financier, autre document.", image: "documents-1.png" },
       { text: "Renseignez le titre, une description si besoin (ex. : version modifiée par l'AG extraordinaire) et la date d'adoption (date de l'AG ou de la réunion)." },
       { text: "Dans « Visible par », choisissez « Tout le monde » (site public et espace membres) ou « Membres seulement »." },
       { text: "Joignez le fichier PDF (10 Mo maximum)." },

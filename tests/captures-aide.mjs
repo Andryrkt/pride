@@ -104,7 +104,22 @@ if (want("membres")) {
 }
 
 // --- Dirigeants ------------------------------------------------------------------
+const TICKET = "Le bouton « Imprimer » de la carte ne répond pas (exemple fictif)";
 if (want("dirigeants")) {
+  // Un signalement fictif, pour que la page Tickets de l'administrateur ne soit pas vide.
+  const { page } = await session("membre@pride.local");
+  await page.goto(`${BASE}/membre/signaler`);
+  if ((await page.getByText(TICKET).count()) === 0) {
+    await page.fill("#title", TICKET);
+    await page.fill("#description", "Sur le tableau de bord, je clique sur « Imprimer » sous ma carte de membre et rien ne se passe. Téléphone Android, navigateur Chrome. (Signalement fictif de démonstration.)");
+    await page.getByRole("button", { name: "Envoyer le signalement" }).click();
+    await page.getByText(TICKET).first().waitFor();
+  }
+  await page.close();
+}
+if (want("dirigeants")) {
+  /** L'encadré (Card) qui contient ce titre : la capture ne montre pas le reste de la fiche. */
+  const card = (page, title) => page.getByRole("heading", { name: title, exact: true }).locator("xpath=ancestor::div[contains(@class, 'rounded-2xl')][1]");
   const { page, shot } = await session("admin@pride.local");
   await page.goto(`${BASE}/dirigeants`);
   await shot("dirigeants", "espace-1.png");
@@ -124,6 +139,26 @@ if (want("dirigeants")) {
   await shot("dirigeants", "commissions-1.png");
   await page.goto(`${BASE}/dirigeants/messages`);
   await shot("dirigeants", "messagerie-1.png");
+
+  // Rôles : sur la fiche fictive de démonstration.
+  await page.goto(`${BASE}/dirigeants/membres`);
+  await page.getByRole("link", { name: /Fanja \(démo\)/ }).first().click();
+  await page.waitForURL(/\/dirigeants\/membres\/.+/);
+  await shot("dirigeants", "roles-1.png", card(page, "Rôles de dirigeant"));
+  // Accès en ligne : une fiche sans compte (vice-président enregistré au démarrage). Seul l'encadré est capturé.
+  await page.goto(`${BASE}/dirigeants/membres`);
+  await page.getByRole("link", { name: /RANDRIAMANALINA/ }).first().click();
+  await page.waitForURL(/\/dirigeants\/membres\/.+/);
+  await shot("dirigeants", "acces-1.png", card(page, "Accès en ligne"));
+
+  await page.goto(`${BASE}/dirigeants/connexions`);
+  await page.getByText("Utilisateurs par jour").waitFor();
+  await shot("dirigeants", "connexions-1.png");
+  await page.goto(`${BASE}/dirigeants/tickets`);
+  await page.getByText(TICKET).first().waitFor();
+  await shot("dirigeants", "tickets-1.png");
+  await page.goto(`${BASE}/dirigeants/documents`);
+  await shot("dirigeants", "documents-1.png");
   await page.close();
 }
 if (want("dirigeants")) {
