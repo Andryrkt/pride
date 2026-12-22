@@ -103,7 +103,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     tips: [
       "Un téléphone perdu ou un ordinateur partagé resté connecté : « Partout », puis faites changer le mot de passe.",
       "Votre propre session n'a pas de bouton : utilisez « Déconnexion » dans le menu de votre nom.",
-      "La dernière activité est notée toutes les 5 minutes environ. Chaque déconnexion est tracée.",
+      "La dernière activité est notée chaque minute environ. Chaque déconnexion est tracée.",
     ],
     links: [{ label: "Utilisation du site", href: "/dirigeants/connexions" }],
   },
