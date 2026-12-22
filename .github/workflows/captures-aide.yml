@@ -1,0 +1,59 @@
+# Captures d'écran des guides (/aide), prises sur une base de démonstration neuve, sans Chromium sur son poste.
+# - à la main : onglet Actions › « Captures des guides » › Run workflow (guides au choix) ;
+# - ou en poussant une branche « captures/… ».
+# Les images sont à télécharger dans l'artefact « captures-aide », puis à vérifier et à ajouter dans apps/web/public/aide/.
+name: Captures des guides
+
+on:
+  workflow_dispatch:
+    inputs:
+      guides:
+        description: "Guides à capturer, séparés par des virgules (candidats, membres, dirigeants, finances). Vide : tous."
+        required: false
+        default: ""
+  push:
+    branches: ["captures/**"]
+    paths-ignore: ["apps/web/public/aide/**"]
+
+jobs:
+  captures:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pride
+          POSTGRES_PASSWORD: pride
+          POSTGRES_DB: pride
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pride" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://pride:pride@localhost:5432/pride
+      BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      UPLOAD_DIR: /tmp/pride-uploads
+      GUIDES: ${{ inputs.guides }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Base de démonstration
+        run: pnpm db:deploy && pnpm db:seed
+      - name: Construction du site
+        run: pnpm --filter @pride/web build
+      - name: Captures
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          (cd apps/web && pnpm start &) && sleep 8
+          node tests/captures-aide.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-aide
+          path: apps/web/public/aide/
+          retention-days: 7
