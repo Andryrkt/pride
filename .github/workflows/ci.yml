@@ -46,3 +46,4 @@ jobs:
           pnpm exec playwright install --with-deps chromium
           (cd apps/web && pnpm start &) && sleep 8
           pnpm test:e2e
+          node tests/inactivite.e2e.mjs

@@ -2,9 +2,11 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSessionCookie } from "better-auth/cookies";
 import { and, db, eq, gte, isNull, lte, or, schema } from "@pride/db";
 import { BUREAU_ROLES, CA_ROLES, DIRIGEANT_ROLES, localDay, type MandateRole } from "@pride/shared";
 import { auth } from "./auth";
+import { IDLE_SERVER_GRACE, IDLE_TIMEOUT } from "./idle";
 
 export type Viewer = Awaited<ReturnType<typeof loadViewer>>;
 
@@ -12,14 +14,21 @@ export type Viewer = Awaited<ReturnType<typeof loadViewer>>;
 export const recordActivity = (userId: string) =>
   db.insert(schema.activityDays).values({ userId, day: localDay() }).onConflictDoNothing();
 
-/** Précision de la « dernière activité » d'une session. */
-export const ACTIVITY_STEP = 5 * 60_000;
+/** Précision de la « dernière activité » d'une session (déconnexion après inactivité, page Connexions de l'administrateur). */
+export const ACTIVITY_STEP = 60_000;
 
-async function loadViewer(reqHeaders: Headers) {
+/** `idleLogout` : ferme la session restée sans activité plus de 15 minutes (site web seulement, pas l'API mobile). */
+async function loadViewer(reqHeaders: Headers, { idleLogout = false } = {}) {
   const session = await auth.api.getSession({ headers: reqHeaders });
   if (!session) return null;
-  // Dernière activité (page Connexions de l'administrateur) : au plus une écriture toutes les 5 minutes par session.
-  if (Date.now() - new Date(session.session.updatedAt).getTime() > ACTIVITY_STEP) {
+  const idle = Date.now() - new Date(session.session.updatedAt).getTime();
+  // Onglet fermé ou ordinateur en veille : la minuterie du navigateur n'a pas pu agir, le serveur ferme la session.
+  if (idleLogout && idle > IDLE_TIMEOUT + IDLE_SERVER_GRACE) {
+    await db.delete(schema.session).where(eq(schema.session.id, session.session.id)).catch(() => {});
+    return null;
+  }
+  // Dernière activité : au plus une écriture par minute et par session.
+  if (idle > ACTIVITY_STEP) {
     await Promise.all([
       db.update(schema.session).set({ updatedAt: new Date() }).where(eq(schema.session.id, session.session.id)),
       recordActivity(session.user.id),
@@ -54,15 +63,16 @@ async function loadViewer(reqHeaders: Headers) {
   };
 }
 
-/** Utilisateur connecté (ou null), mis en cache pour la requête. */
-export const getViewer = cache(async () => loadViewer(await headers()));
+/** Utilisateur connecté (ou null), mis en cache pour la requête. Pages et actions du site web : déconnexion après inactivité. */
+export const getViewer = cache(async () => loadViewer(await headers(), { idleLogout: true }));
 
-/** Pour l'API mobile : lit la session depuis les en-têtes de la requête. */
+/** Pour l'API mobile et les fichiers : lit la session depuis les en-têtes de la requête, sans déconnexion après inactivité. */
 export const getViewerFromRequest = (req: Request) => loadViewer(req.headers);
 
 export async function requireMember() {
   const v = await getViewer();
-  if (!v) redirect("/connexion");
+  // Un cookie de session sans session valide : session fermée (inactivité, déconnexion à distance ou fin de validité).
+  if (!v) redirect(getSessionCookie(new Headers(await headers())) ? "/connexion?erreur=session-terminee" : "/connexion");
   if (!v.member) redirect("/connexion?erreur=compte-sans-fiche");
   // Démission, exclusion ou décès : l'espace membre est fermé.
   if (v.member.status !== "ACTIF") redirect("/connexion?erreur=compte-inactif");
