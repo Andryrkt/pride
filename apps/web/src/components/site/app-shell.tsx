@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import { MENU_COOKIE, NAV_LABEL } from "./nav-style";
 import { MenuButton, MenuProvider, SideNav } from "./side-nav";
 import { UserMenu } from "./user-menu";
+import { IdleLogout } from "./idle-logout";
 
 /** `also` : autres adresses où l'entrée reste en surbrillance (ex. les onglets de « Apprendre »). */
 export type NavItem = { href: string; label: string; badge?: number; also?: string[] };
@@ -35,6 +36,7 @@ export async function AppShell({ space, dark, nav, userName, initials, photo, ex
         </SideNav>
         <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">{children}</main>
       </div>
+      <IdleLogout />
     </div>
     </MenuProvider>
   );

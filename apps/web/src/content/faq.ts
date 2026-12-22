@@ -17,6 +17,7 @@ export const FAQ: { theme: string; items: FaqItem[] }[] = [
       { q: "J'ai oublié mon mot de passe.", a: "Sur la page de connexion, cliquez sur « Mot de passe oublié ? » et entrez votre e-mail : vous recevez un lien pour en choisir un nouveau.", link: { label: "Se connecter", href: "/aide/membres/connexion" } },
       { q: "Le lien pour choisir mon mot de passe ne marche plus.", a: "Il est valable 72 heures. Demandez-en un nouveau avec « Mot de passe oublié ? » sur la page de connexion." },
       { q: "Je n'arrive plus à entrer dans l'espace membre.", a: "Vérifiez votre e-mail et votre mot de passe. Si un message indique que vous n'êtes plus membre actif (démission, exclusion), l'espace membre n'est plus accessible : contactez l'association." },
+      { q: "Pourquoi ai-je été déconnecté ?", a: "Pour protéger votre compte, le site vous déconnecte après 15 minutes sans activité (souris, clavier, toucher ou défilement). Une minute avant, un message vous propose de « Rester connecté ». Vous pouvez vous reconnecter tout de suite : vous revenez sur la page que vous aviez quittée. L'application mobile n'est pas concernée." },
     ],
   },
   {
