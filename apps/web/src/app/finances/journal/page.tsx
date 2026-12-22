@@ -46,9 +46,10 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
           <h2 className="mb-3 text-xl font-bold">Nouvelle recette</h2>
           <ActionForm action={addEntryAction}>
             <RequiredLegend />
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[150px_1fr_220px_200px_140px_140px]">
+            {/* Deux lignes sur grand écran : six colonnes fixes ne laissaient presque rien au libellé. */}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Input label="Date" name="date" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} />
-              <Input label="Libellé" name="label" required placeholder="Ex. : Don, participation à une formation" />
+              <Input label="Libellé" name="label" required placeholder="Ex. : Don, participation à une formation" className="sm:col-span-2" />
               <Select label="Compte" name="account" required defaultValue="">
                 <option value="">Choisissez…</option>
                 {accountsFor("RECETTE").map((k) => <option key={k} value={k}>{LEDGER_ACCOUNTS[k][0]}</option>)}
