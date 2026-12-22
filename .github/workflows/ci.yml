@@ -7,7 +7,8 @@ on:
 
 jobs:
   verifier:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 ne sait pas installer Chromium sur ubuntu-latest (Ubuntu 26.04).
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
