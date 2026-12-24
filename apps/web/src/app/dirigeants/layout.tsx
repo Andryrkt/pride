@@ -26,23 +26,43 @@ export default async function DirigeantsLayout({ children }: { children: React.R
       initials={(v.member.firstNames[0] ?? "") + (v.member.lastName[0] ?? "")}
       photo={v.member.photoKey ? `/api/photo/${v.member.id}?v=${encodeURIComponent(v.member.photoKey)}` : null}
       nav={[
-        { href: "/dirigeants", label: "Tableau de bord" },
-        { href: "/dirigeants/adhesions", label: "Agrément des adhésions", badge: n },
-        { href: "/dirigeants/membres", label: "Registre des membres" },
-        { href: "/dirigeants/commissions", label: "Commissions", badge: joins },
-        { href: "/dirigeants/solidarite", label: "Solidarité", badge: aids },
-        { href: "/dirigeants/offres", label: "Offres des membres", badge: offers },
-        { href: "/dirigeants/propositions", label: "Propositions des membres", badge: ideas },
-        { href: "/dirigeants/messages", label: "Messagerie", badge: convs.filter(unreadForStaff).length },
-        { href: "/dirigeants/plan-action", label: "Plan d'action annuel" },
-        { href: "/dirigeants/calendrier", label: "Calendrier général" },
-        { href: "/dirigeants/organigramme", label: "Organigramme et missions" },
-        { href: "/dirigeants/fiches", label: "Fiches de projet", badge: v.isBureau ? sheets : 0 },
-        { href: "/dirigeants/suivi", label: "Suivi et évaluation" },
-        { href: "/dirigeants/ag", label: "Assemblées générales" },
-        { href: "/dirigeants/documents", label: "Documents officiels" },
-        { href: "/dirigeants/actualites", label: "Actualités et événements" },
-        ...(v.isAdmin ? [{ href: "/dirigeants/connexions", label: "Utilisation du site" }, { href: "/dirigeants/tickets", label: "Tickets", badge: bugs }] : []),
+        { items: [{ href: "/dirigeants", label: "Tableau de bord" }] },
+        {
+          title: "Membres",
+          items: [
+            { href: "/dirigeants/adhesions", label: "Agrément des adhésions", badge: n },
+            { href: "/dirigeants/membres", label: "Registre des membres" },
+            { href: "/dirigeants/commissions", label: "Commissions", badge: joins },
+            { href: "/dirigeants/solidarite", label: "Solidarité", badge: aids },
+          ],
+        },
+        {
+          title: "Échanges avec les membres",
+          items: [
+            { href: "/dirigeants/messages", label: "Messagerie", badge: convs.filter(unreadForStaff).length },
+            { href: "/dirigeants/offres", label: "Offres des membres", badge: offers },
+            { href: "/dirigeants/propositions", label: "Propositions des membres", badge: ideas },
+          ],
+        },
+        {
+          title: "Pilotage",
+          items: [
+            { href: "/dirigeants/plan-action", label: "Plan d'action annuel" },
+            { href: "/dirigeants/calendrier", label: "Calendrier général" },
+            { href: "/dirigeants/organigramme", label: "Organigramme et missions" },
+            { href: "/dirigeants/fiches", label: "Fiches de projet", badge: v.isBureau ? sheets : 0 },
+            { href: "/dirigeants/suivi", label: "Suivi et évaluation" },
+          ],
+        },
+        {
+          title: "Vie associative",
+          items: [
+            { href: "/dirigeants/ag", label: "Assemblées générales" },
+            { href: "/dirigeants/documents", label: "Documents officiels" },
+            { href: "/dirigeants/actualites", label: "Actualités et événements" },
+          ],
+        },
+        { title: "Administration", items: v.isAdmin ? [{ href: "/dirigeants/connexions", label: "Utilisation du site" }, { href: "/dirigeants/tickets", label: "Tickets", badge: bugs }] : [] },
       ]}
       extra={[{ href: "/finances", label: "Finances" }, { href: "/membre", label: "Mon espace membre" }]}
     >

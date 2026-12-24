@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Banknote, BookOpen, Bug, BookUser, Briefcase, CircleUser, Clock, FileCheck, FileText, GraduationCap, HandHeart, Landmark,
+  Banknote, BookOpen, Bug, BookUser, Briefcase, CalendarDays, ChartColumn, CircleUser, ClipboardList, ClipboardPen, Clock, FileCheck, FileText, GraduationCap, HandHeart, Landmark, ListChecks, Network,
   LayoutDashboard, Library, Lightbulb, type LucideIcon, Megaphone, MessagesSquare, MonitorSmartphone, Newspaper, PiggyBank, SearchCheck, Smartphone,
   Target, UserCheck, Users, Vote, Wallet,
 } from "lucide-react";
@@ -21,6 +21,11 @@ const ICONS: Record<string, LucideIcon> = {
   "/membre/budget": PiggyBank,
   "/membre/messages": MessagesSquare,
   "/membre/profil": CircleUser,
+  "/membre/plan-action": ClipboardList,
+  "/membre/calendrier": CalendarDays,
+  "/membre/organisation": Network,
+  "/membre/bilan": ChartColumn,
+  "/membre/fiches": ClipboardPen,
   "/dirigeants": Briefcase,
   "/dirigeants/adhesions": UserCheck,
   "/dirigeants/membres": BookUser,
@@ -34,6 +39,11 @@ const ICONS: Record<string, LucideIcon> = {
   "/dirigeants/messages": MessagesSquare,
   "/dirigeants/connexions": MonitorSmartphone,
   "/dirigeants/tickets": Bug,
+  "/dirigeants/plan-action": ClipboardList,
+  "/dirigeants/calendrier": CalendarDays,
+  "/dirigeants/organigramme": Network,
+  "/dirigeants/fiches": ClipboardPen,
+  "/dirigeants/suivi": ListChecks,
   "/finances": Landmark,
   "/finances/verifier": SearchCheck,
   "/finances/depenses": FileCheck,
