@@ -52,3 +52,4 @@ jobs:
           node tests/calendrier.e2e.mjs
           node tests/organigramme.e2e.mjs
           node tests/fiche-projet.e2e.mjs
+          node tests/suivi.e2e.mjs

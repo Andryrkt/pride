@@ -204,6 +204,21 @@ export const GUIDE_MEMBRES: GuidePage[] = [
     links: [{ label: "Mes fiches de projet", href: "/membre/fiches" }],
   },
   {
+    slug: "suivi-activite",
+    title: "Tenir le suivi d'une activité et voir le bilan",
+    summary: "Le responsable d'une activité du plan d'action et les membres en appui notent où elle en est et ce qu'elle a donné. Tous les membres voient le bilan de l'année.",
+    steps: [
+      { text: "Ouvrez « Mes fiches de projet » dans le menu, puis « Suivi de l'activité » à côté de l'activité (ou le bouton « Suivi de l'activité » en haut de sa fiche)." },
+      { text: "En haut, le prévu (période, résultat attendu, bénéficiaires et devis de la fiche) face au réalisé (état, participants, dépenses rattachées à l'activité)." },
+      { text: "Dans « Mettre à jour le suivi », choisissez l'état (à venir, en cours, réalisée, reportée, annulée) et l'avancement en %, puis « Enregistrer le suivi ». Faites-le à chaque étape importante." },
+      { text: "Quand l'activité est terminée : état « Réalisée », date de réalisation, nombre de participants, résultats obtenus (comparés aux résultats attendus), difficultés, leçons et recommandations." },
+      { text: "Le bureau exécutif donne ensuite son appréciation (objectif atteint, atteint en partie ou non atteint), affichée sur la page." },
+      { text: "Tous les membres : « Bilan des activités » dans le menu montre le taux de réalisation de l'année et les activités réalisées avec leurs résultats." },
+    ],
+    tips: ["Si une activité terminée repasse « en cours », l'appréciation du bureau est retirée : il appréciera de nouveau à la fin.", "Une dépense de l'activité passe toujours par le comptable : demandez-lui de rattacher la pièce de dépense à l'activité pour qu'elle apparaisse dans le suivi."],
+    links: [{ label: "Mes fiches de projet", href: "/membre/fiches" }, { label: "Bilan des activités", href: "/membre/bilan" }],
+  },
+  {
     slug: "mon-budget",
     title: "Mon budget : suivre son argent et épargner",
     summary: "Une pratique d'intelligence financière : noter ses revenus et ses dépenses, voir où va l'argent, se fixer un objectif d'épargne.",

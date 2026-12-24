@@ -84,6 +84,7 @@ export async function SheetPage({ a, back, content }: { a: Access; back: { href:
       <PageTitle title={`Fiche de projet : ${activity.title}`} sub={`Plan d'action ${activity.plan.year} · objectif « ${activity.objective.title} » · ${activity.commission ? `Commission ${activity.commission.name}` : "Bureau exécutif"} · ${planPeriodLabel(activity.startMonth, activity.endMonth)}`}>
         <span className="flex flex-wrap gap-2 print:hidden">
           <Link href={back.href} className="inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ring-[1.5px] ring-[#c3ccc5] ring-inset">{back.label}</Link>
+          {activity.plan.status === "ADOPTE" && <Link href={`${back.href.startsWith("/dirigeants") ? "/dirigeants" : "/membre"}/suivi/${activity.id}`} className="inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ring-[1.5px] ring-[#c3ccc5] ring-inset">Suivi de l'activité</Link>}
           {sheet && <PrintButton />}
         </span>
       </PageTitle>

@@ -240,6 +240,20 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     links: [{ label: "Fiches de projet", href: "/dirigeants/fiches" }],
   },
   {
+    slug: "suivi-evaluation",
+    title: "Suivre et évaluer le plan d'action",
+    summary: "Le tableau de suivi et d'évaluation montre, pour chaque activité du plan adopté, son avancement, le réalisé face au prévu et l'appréciation du bureau. C'est la base du rapport d'activité présenté à l'AG.",
+    steps: [
+      { text: "Ouvrez « Suivi et évaluation » dans le menu et choisissez l'année. En haut : taux de réalisation (activités réalisées sur les activités non annulées), avancement moyen, objectifs atteints selon le bureau, et ce qui a été dépensé pour les activités." },
+      { text: "Le tableau suit les objectifs du plan : pour chaque activité, le responsable, l'état et l'avancement, la période prévue et la date de réalisation, les participants face aux bénéficiaires prévus, le dépensé face au devis de la fiche, l'appréciation." },
+      { text: "Le suivi est tenu par le responsable de l'activité et les membres en appui. Le bureau exécutif peut aussi le mettre à jour : ouvrez l'activité, puis « Mettre à jour le suivi »." },
+      { text: "Bureau exécutif : quand une activité est réalisée ou annulée (tâche « activités terminées à apprécier »), ouvrez-la et cliquez sur « Objectif atteint », « Objectif atteint en partie » ou « Objectif non atteint ». Le commentaire est obligatoire si l'objectif n'est pas atteint entièrement. On n'apprécie pas une activité dont on est soi-même responsable." },
+      { text: "« Exporter (CSV) » donne le tableau pour Excel ; « Imprimer ou enregistrer en PDF » le donne sur papier." },
+    ],
+    tips: ["« Dépensé » = pièces de dépense payées que le comptable a rattachées à l'activité (champ « Activité du plan d'action » de la pièce) ; « engagé » = pièces encore en cours de signature ou de visa.", "Les membres voient un bilan simple (« Bilan des activités ») : chiffres clés et activités réalisées avec leurs résultats, sans les montants."],
+    links: [{ label: "Suivi et évaluation", href: "/dirigeants/suivi" }],
+  },
+  {
     slug: "commissions",
     title: "Commissions : responsables, équipes, demandes",
     summary: "Les responsables de commission sont désignés pour un an par le CA, le Coordonnateur ou l'administrateur.",

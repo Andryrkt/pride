@@ -134,7 +134,7 @@ async function step(allowed: (v: Awaited<ReturnType<typeof requireFinances>>) =>
 }
 
 export async function prepareExpenseAction(_p: FormState, f: FormData): Promise<FormState> {
-  const data = { label: String(f.get("label") ?? "").trim(), amount: String(f.get("amount") ?? "").trim(), imputation: String(f.get("imputation") ?? "") };
+  const data = { label: String(f.get("label") ?? "").trim(), amount: String(f.get("amount") ?? "").trim(), imputation: String(f.get("imputation") ?? ""), activityId: String(f.get("activityId") ?? "") };
   const errors: Record<string, string> = {};
   if (!data.label) errors.label = "Objet de la dépense : champ obligatoire";
   if (!data.amount) errors.amount = "Montant : champ obligatoire";
@@ -144,8 +144,8 @@ export async function prepareExpenseAction(_p: FormState, f: FormData): Promise<
   if (Object.keys(errors).length) return { ok: false, message: "Vérifiez les champs indiqués.", errors, data };
   const r = await runThenShow("/finances/depenses", async () => {
     const v = await recorder();
-    const e = await prepareExpense({ label: data.label.slice(0, 200), amount: Number(data.amount), ...(kind === "line" ? { budgetLineId: ref } : { account: ref as LedgerAccount }) }, v.member.id);
-    await audit(v.member.id, "finances.depense_preparee", e.id, { piece: pieceRef(e.number), amount: e.amount, label: e.label, budgetLineId: e.budgetLineId });
+    const e = await prepareExpense({ label: data.label.slice(0, 200), amount: Number(data.amount), activityId: data.activityId || null, ...(kind === "line" ? { budgetLineId: ref } : { account: ref as LedgerAccount }) }, v.member.id);
+    await audit(v.member.id, "finances.depense_preparee", e.id, { piece: pieceRef(e.number), amount: e.amount, label: e.label, budgetLineId: e.budgetLineId, activityId: e.activityId });
     const left = e.budgetLineId ? await remainingOnLine(e.budgetLineId, new Date().getFullYear()) : null;
     const warning = e.budgetLineId ? (left !== null && left < 0 ? ` Attention : la ligne du budget est dépassée de ${formatAriary(-left)}.` : "") : " Attention : dépense hors budget.";
     return `Pièce ${pieceRef(e.number)} préparée : elle attend la signature du Trésorier.${warning}`;
