@@ -73,7 +73,12 @@ try {
   await form.getByLabel("Date").evaluate((el, d) => { el.removeAttribute("max"); el.value = d; }, `${year + 1}-02-01`);
   await form.getByRole("button", { name: "Ajouter au calendrier" }).click();
   await form.getByText(`La date doit tomber en ${year}.`).waitFor();
-  log("date hors de l'année refusée par le serveur");
+  // Après une erreur, le formulaire garde ce qui a été saisi et choisi (pas de remise à zéro par React).
+  await coord.waitForTimeout(500);
+  if ((await form.getByLabel("Intitulé").inputValue()) !== `Hors année ${run} (fictif)`) fail("l'intitulé saisi est effacé après l'erreur");
+  const kind = await form.getByLabel("Type").evaluate((el) => el.selectedOptions[0]?.textContent);
+  if (kind !== "Échéance") fail(`le type choisi est remis à « ${kind} » après l'erreur`);
+  log("date hors de l'année refusée par le serveur ; intitulé et type gardés après l'erreur");
 
   // 2. L'administrateur (pas du bureau) voit le calendrier sans pouvoir le modifier
   const admin = await login("admin@pride.local");
