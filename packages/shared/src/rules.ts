@@ -1,4 +1,4 @@
-import { BUDGET_CATEGORIES, type BudgetCategory, AIDE_SOLIDARITE, AG_CATEGORIES_VOTANTES, AG_DELAI_CONVOCATION_JOURS, PART_SECTION, TARIFS, type Majorite, type SolidariteConcerne, type MemberCategory } from "./constants";
+import { MONTH_NAMES, BUDGET_CATEGORIES, type BudgetCategory, AIDE_SOLIDARITE, AG_CATEGORIES_VOTANTES, AG_DELAI_CONVOCATION_JOURS, PART_SECTION, TARIFS, type Majorite, type SolidariteConcerne, type MemberCategory } from "./constants";
 
 /** Format « 10 000 Ar ». */
 export function formatAriary(amount: number): string {
@@ -23,7 +23,7 @@ export function periodsBetween(from: Date, to: Date): string[] {
   return out;
 }
 
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const MOIS = MONTH_NAMES;
 
 /** « 2026-10 » → « octobre 2026 ». */
 export function periodLabel(period: string): string {
@@ -238,4 +238,23 @@ export function shiftMonth(month: string, delta: number): string {
   const [y, m] = month.split("-").map(Number);
   const d = new Date(Date.UTC(y!, m! - 1 + delta, 1));
   return d.toISOString().slice(0, 7);
+}
+
+/**
+ * Période d'une activité du plan d'action (mois de 1 à 12, dans l'année du plan).
+ * Renvoie un message d'erreur, ou null si la période est valable. Les deux mois vides = période à préciser.
+ */
+export function planPeriodError(start: number | null, end: number | null): string | null {
+  const ok = (m: number | null) => m === null || (Number.isInteger(m) && m >= 1 && m <= 12);
+  if (!ok(start) || !ok(end)) return "Mois inconnu.";
+  if (start === null && end !== null) return "Indiquez aussi le mois de début.";
+  if (start !== null && end !== null && end < start) return "Le mois de fin est avant le mois de début.";
+  return null;
+}
+
+/** « mars », « mars à juin », « à préciser » ; un mois de fin vide = le seul mois de début. */
+export function planPeriodLabel(start: number | null, end: number | null): string {
+  if (start === null) return "à préciser";
+  if (end === null || end === start) return MOIS[start - 1]!;
+  return `${MOIS[start - 1]} à ${MOIS[end - 1]}`;
 }

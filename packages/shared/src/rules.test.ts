@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
+import { planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
 import { applicationSchema, paymentRequestSchema } from "./schemas";
 
 describe("règles des statuts", () => {
@@ -171,5 +171,21 @@ describe("mon budget", () => {
     expect(shiftMonth("2026-01", -1)).toBe("2025-12");
     expect(shiftMonth("2026-12", 1)).toBe("2027-01");
     expect(shiftMonth("2026-11", 0)).toBe("2026-11");
+  });
+});
+
+describe("plan d'action annuel", () => {
+  it("période d'une activité", () => {
+    expect(planPeriodError(null, null)).toBeNull();
+    expect(planPeriodError(3, null)).toBeNull();
+    expect(planPeriodError(3, 6)).toBeNull();
+    expect(planPeriodError(null, 6)).toBe("Indiquez aussi le mois de début.");
+    expect(planPeriodError(6, 3)).toBe("Le mois de fin est avant le mois de début.");
+    expect(planPeriodError(0, 3)).toBe("Mois inconnu.");
+    expect(planPeriodError(3, 13)).toBe("Mois inconnu.");
+    expect(planPeriodLabel(null, null)).toBe("à préciser");
+    expect(planPeriodLabel(3, null)).toBe("mars");
+    expect(planPeriodLabel(3, 3)).toBe("mars");
+    expect(planPeriodLabel(3, 6)).toBe("mars à juin");
   });
 });

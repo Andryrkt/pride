@@ -48,6 +48,22 @@ export const COMMISSIONS = [
   { slug: "enquete", name: "Enquête", description: "Mène les études utiles au développement de l'association." },
 ] as const;
 
+/**
+ * Plan d'action annuel : grandes catégories d'activités (liste proposée, à valider avec le bureau).
+ * Colonne texte `category` : on peut ajouter une catégorie sans migration, pas renommer une clé utilisée.
+ */
+export const PLAN_CATEGORIES = {
+  FORMATION: "Formation et renforcement des capacités",
+  PROJETS: "Projets de développement",
+  SOLIDARITE: "Solidarité et vie sociale",
+  VIE_ASSOCIATIVE: "Vie associative et gouvernance",
+  COMMUNICATION: "Communication et visibilité",
+  RESSOURCES: "Partenariats et recherche de moyens",
+} as const;
+export type PlanCategory = keyof typeof PLAN_CATEGORIES;
+
+export const MONTH_NAMES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"] as const;
+
 /** Assemblée générale : la convocation est envoyée au moins 15 jours avant la réunion. */
 export const AG_DELAI_CONVOCATION_JOURS = 15;
 

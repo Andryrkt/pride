@@ -33,6 +33,7 @@ export default async function DirigeantsLayout({ children }: { children: React.R
         { href: "/dirigeants/offres", label: "Offres des membres", badge: offers },
         { href: "/dirigeants/propositions", label: "Propositions des membres", badge: ideas },
         { href: "/dirigeants/messages", label: "Messagerie", badge: convs.filter(unreadForStaff).length },
+        { href: "/dirigeants/plan-action", label: "Plan d'action annuel" },
         { href: "/dirigeants/ag", label: "Assemblées générales" },
         { href: "/dirigeants/documents", label: "Documents officiels" },
         { href: "/dirigeants/actualites", label: "Actualités et événements" },

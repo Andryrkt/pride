@@ -11,10 +11,10 @@ export type Todo = { title: string; ref: string; href: string; cta: string };
 
 /** Responsabilités de chaque rôle, affichées sur le tableau de bord (maquette « Tableau de bord » des dirigeants). */
 export const DUTIES: Partial<Record<MandateRole, { ref: string; duties: string[] }>> = {
-  PRESIDENT: { ref: "Statuts, art. 12 et 17", duties: ["Représenter l'association", "Convoquer l'AG et le conseil", "Agréer les adhésions avec le CA", "Viser les dépenses", "Adopter le budget annuel"] },
-  VICE_PRESIDENT: { ref: "Statuts, art. 10 et 12", duties: ["Suppléer le Président", "Agréer les adhésions avec le CA", "Délibérer sur les exclusions", "Viser les dépenses", "Adopter le budget annuel"] },
-  CONSEILLER: { ref: "Statuts, art. 10", duties: ["Agréer les adhésions (majorité des présents)", "Délibérer sur les exclusions (2/3 des présents)", "Viser les dépenses", "Adopter le budget annuel"] },
-  COORDONNATEUR: { ref: "Statuts, art. 15 et 17", duties: ["Diriger le fonctionnement courant", "Coordonner les commissions", "Ordonner les dépenses du budget adopté", "Rendre compte au CA chaque année"] },
+  PRESIDENT: { ref: "Statuts, art. 12 et 17", duties: ["Représenter l'association", "Convoquer l'AG et le conseil", "Agréer les adhésions avec le CA", "Viser les dépenses", "Adopter le budget annuel", "Adopter le plan d'action annuel"] },
+  VICE_PRESIDENT: { ref: "Statuts, art. 10 et 12", duties: ["Suppléer le Président", "Agréer les adhésions avec le CA", "Délibérer sur les exclusions", "Viser les dépenses", "Adopter le budget annuel", "Adopter le plan d'action annuel"] },
+  CONSEILLER: { ref: "Statuts, art. 10", duties: ["Agréer les adhésions (majorité des présents)", "Délibérer sur les exclusions (2/3 des présents)", "Viser les dépenses", "Adopter le budget annuel", "Adopter le plan d'action annuel"] },
+  COORDONNATEUR: { ref: "Statuts, art. 15 et 17", duties: ["Diriger le fonctionnement courant", "Coordonner les commissions", "Préparer le plan d'action annuel", "Ordonner les dépenses du budget adopté", "Rendre compte au CA chaque année"] },
   SECRETAIRE_GENERALE: { ref: "Bureau exécutif, art. 14", duties: ["Tenir le registre des membres", "Envoyer les convocations", "Rédiger et archiver les procès-verbaux", "Gérer les documents officiels"] },
   TRESORIER: { ref: "Statuts, art. 20 à 23", duties: ["Tenir la comptabilité au jour le jour", "Signer les pièces de dépense", "Verser les aides accordées", "Présenter le rapport financier à l'AG"] },
   ADMIN_TECHNIQUE: { ref: "Désigné par le conseil d'administration", duties: ["Gérer les comptes et les rôles dans l'application"] },
@@ -37,7 +37,7 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
   const now = new Date();
   const monthAgo = new Date(now.getTime() - 30 * 86_400_000);
 
-  const [applications, assemblies, exclusions, convs, [{ aids }], [{ offers }], [{ ideas }], [{ bugs }], [{ joins }], expenses, drafts, treasurer, pieces] = await Promise.all([
+  const [applications, assemblies, exclusions, convs, [{ aids }], [{ offers }], [{ ideas }], [{ bugs }], [{ joins }], expenses, drafts, treasurer, pieces, planDrafts] = await Promise.all([
     db.select({ status: schema.applications.status, n: count() }).from(schema.applications).where(inArray(schema.applications.status, ["SOUMISE", "ENTRETIEN", "VOTE_CA", "AGREEE"])).groupBy(schema.applications.status),
     db.query.assemblies.findMany({ where: or(inArray(schema.assemblies.status, ["PREPARATION", "CONVOQUEE", "EN_SEANCE"]), and(eq(schema.assemblies.status, "CLOTUREE"), gte(schema.assemblies.closedAt, monthAgo))) }),
     db.query.exclusionProcedures.findMany({ where: eq(schema.exclusionProcedures.status, "OUVERTE"), with: { member: true } }),
@@ -51,6 +51,7 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
     db.query.budgets.findMany({ where: eq(schema.budgets.status, "BROUILLON") }),
     db.query.mandates.findFirst({ where: and(eq(schema.mandates.role, "TRESORIER"), lte(schema.mandates.startsAt, now), or(isNull(schema.mandates.endsAt), gte(schema.mandates.endsAt, now))) }),
     tres ? expenseList() : null,
+    db.query.actionPlans.findMany({ where: eq(schema.actionPlans.status, "BROUILLON") }),
   ]);
   const missing = sg ? await missingDocuments() : [];
   const [[{ declared }], [{ numbers }]] = await Promise.all([
@@ -87,12 +88,14 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
     }
     add(v.isCA && exp("A_VISER"), { title: `${plural(exp("A_VISER"), "dépense", "dépenses")} à viser`, ref: "Pièces signées par le Trésorier, art. 22", href: "/finances/depenses", cta: "Viser" });
     for (const b of drafts) add(v.isCA, { title: `Adopter le budget ${b.year}${b.version > 1 ? " (rectificatif)" : ""}`, ref: "Brouillon préparé par le bureau et les commissions", href: `/finances/budget?annee=${b.year}`, cta: "Ouvrir" });
+    for (const p of planDrafts) add(v.isCA, { title: `Adopter le plan d'action ${p.year}${p.version > 1 ? " (révisé)" : ""}`, ref: "Brouillon préparé par le bureau exécutif", href: `/dirigeants/plan-action?annee=${p.year}`, cta: "Ouvrir" });
     add(v.isCA && !numbers, NO_NUMBERS);
     add(v.isAdmin && !treasurer, { title: "Désigner un Trésorier", ref: "Bureau exécutif incomplet, art. 14 et 16 · rôle à attribuer sur la fiche du membre · le Coordonnateur remplace temporairement", href: "/dirigeants/membres", cta: "Registre" });
   }
 
   if (coord) {
     add(joins, { title: `${plural(joins, "demande", "demandes")} d'entrée en commission`, ref: "Accepter ou refuser sur la page de la commission", href: "/dirigeants/commissions", cta: "Ouvrir" });
+    for (const p of planDrafts) add(v.roles.includes("COORDONNATEUR"), { title: `Compléter le plan d'action ${p.year}`, ref: "Objectifs et activités, avant l'adoption par le CA", href: `/dirigeants/plan-action?annee=${p.year}`, cta: "Ouvrir" });
     for (const b of drafts) add(v.roles.includes("COORDONNATEUR"), { title: `Compléter le budget ${b.year}`, ref: "Lignes générales et lignes des commissions", href: `/finances/budget?annee=${b.year}`, cta: "Ouvrir" });
     add(unread("COORDONNATEUR"), { title: `${plural(unread("COORDONNATEUR"), "message", "messages")} au Coordonnateur`, ref: "Messagerie des membres", href: "/dirigeants/messages", cta: "Répondre" });
   }
