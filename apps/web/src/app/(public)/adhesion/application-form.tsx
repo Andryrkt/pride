@@ -1,11 +1,11 @@
 "use client";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import { CheckCircle2, Paperclip, X } from "lucide-react";
 import { DOCUMENT_KINDS, TARIFS, formatAriary, type DocumentKind } from "@pride/shared";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { FormMessage, Input, RequiredLegend, Select, Textarea } from "@/components/ui/field";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { FormPending, SubmitButton } from "@/components/ui/submit-button";
 import { cn, initialFormState } from "@/lib/utils";
 import { submitApplication } from "./actions";
 
@@ -28,13 +28,6 @@ function UploadTile({ kind, error, onFile }: { kind: DocumentKind; error?: strin
     setFile(f);
     onFile(!!f);
   };
-  // React vide les champs fichier après chaque envoi (même refusé) : la tuile doit suivre.
-  useEffect(() => {
-    const form = input.current?.form;
-    const clear = () => pick(null);
-    form?.addEventListener("reset", clear);
-    return () => form?.removeEventListener("reset", clear);
-  });
   return (
     <div className="flex flex-col gap-1">
       <label
@@ -84,6 +77,7 @@ function UploadTile({ kind, error, onFile }: { kind: DocumentKind; error?: strin
 
 export function ApplicationForm({ sponsors }: { sponsors: Sponsor[] }) {
   const [state, action] = useActionState(submitApplication, initialFormState);
+  const [pending, startTransition] = useTransition();
   const d = state.data ?? {};
   const e = state.errors ?? {};
   const [birth, setBirth] = useState(d.birthDate ?? "");
@@ -111,7 +105,19 @@ export function ApplicationForm({ sponsors }: { sponsors: Sponsor[] }) {
   }
 
   return (
-    <form action={action} className="flex flex-col gap-6" noValidate>
+    // Envoyé à la main, et non par <form action> : React 19 viderait alors tout le formulaire après un refus, pièces
+    // jointes comprises, et le candidat devrait les joindre de nouveau. Après une réussite, le formulaire disparaît.
+    <form
+      className="flex flex-col gap-6"
+      noValidate
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        if (pending) return;
+        const data = new FormData(ev.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
+      <FormPending.Provider value={pending}>
       <RequiredLegend />
       <FormMessage state={state} />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -199,6 +205,7 @@ export function ApplicationForm({ sponsors }: { sponsors: Sponsor[] }) {
         </div>
         <SubmitButton>Envoyer ma candidature</SubmitButton>
       </div>
+      </FormPending.Provider>
     </form>
   );
 }

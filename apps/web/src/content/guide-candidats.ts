@@ -16,7 +16,7 @@ export const GUIDE_CANDIDATS: GuidePage[] = [
     ],
     tips: [
       "Candidat mineur : le formulaire le repère à la date de naissance. Il demande alors le nom et le numéro de membre du parent ou tuteur, qui doit être membre, et l'acte de naissance au lieu de la CIN. La cotisation est de 5 000 Ar par mois.",
-      "Un champ est marqué en rouge ? Corrigez-le : les autres informations sont gardées. Seules les pièces jointes sont à choisir de nouveau.",
+      "Un champ est marqué en rouge ? Corrigez-le : tout ce que vous avez saisi est gardé, pièces jointes comprises.",
       "Vos données servent uniquement à la gestion de votre adhésion (loi n° 2014-038 sur la protection des données personnelles).",
     ],
     links: [{ label: "Devenir membre", href: "/adhesion#candidature" }],
