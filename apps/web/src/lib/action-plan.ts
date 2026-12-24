@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, db, desc, eq, schema } from "@pride/db";
+import { and, asc, count, db, desc, eq, schema, sql } from "@pride/db";
 import { PLAN_CATEGORIES, planPeriodError } from "@pride/shared";
 
 export class PlanError extends Error {}
@@ -31,7 +31,7 @@ export async function createPlan(year: number, actorId: string) {
       const activities = adopted!.activities.filter((a) => a.objectiveId === o.id);
       if (activities.length) {
         await tx.insert(schema.actionPlanActivities).values(
-          activities.map((a) => ({ planId: plan.id, objectiveId: copy!.id, category: a.category, title: a.title, description: a.description, commissionId: a.commissionId, startMonth: a.startMonth, endMonth: a.endMonth, expectedResult: a.expectedResult, createdBy: actorId })),
+          activities.map((a) => ({ planId: plan.id, objectiveId: copy!.id, category: a.category, title: a.title, description: a.description, commissionId: a.commissionId, startMonth: a.startMonth, endMonth: a.endMonth, expectedResult: a.expectedResult, copiedFromId: a.id, createdBy: actorId })),
         );
       }
     }
@@ -127,6 +127,8 @@ export async function adoptPlan(planId: string, meetingDate: Date, actorId: stri
       .where(and(eq(schema.actionPlans.id, planId), eq(schema.actionPlans.status, "BROUILLON")))
       .returning();
     if (!row) throw new PlanError("Ce plan vient d'être adopté par quelqu'un d'autre.");
+    // Plan révisé : les missions des activités reprises passent sur leur copie ; celles d'une activité retirée restent sur l'ancienne version.
+    await tx.execute(sql`update missions m set activity_id = a.id from action_plan_activities a where a.plan_id = ${planId} and a.copied_from_id = m.activity_id`);
     return row;
   });
 }

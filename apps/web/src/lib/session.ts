@@ -123,6 +123,8 @@ export const canPreparePlan = (v: NonNullable<Viewer>) => v.isBureau;
 export const canAdoptPlan = (v: NonNullable<Viewer>) => v.isCA;
 /** Calendrier général : rendez-vous (réunions, échéances, fêtes) saisis par le bureau exécutif. */
 export const canManageCalendar = (v: NonNullable<Viewer>) => v.isBureau;
+/** Missions : le bureau exécutif les attribue toutes ; un responsable de commission, celles de sa commission (à son équipe). */
+export const canAssignMission = (v: NonNullable<Viewer>, commissionId: string | null) => v.isBureau || (!!commissionId && v.commissionIds.includes(commissionId));
 
 export async function requireFinances() {
   const v = await requireMember();

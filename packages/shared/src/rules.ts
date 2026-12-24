@@ -280,3 +280,11 @@ export function calendarEntryError(day: string, endDay: string | null, year: num
   if ((Date.parse(endDay) - Date.parse(day)) / 86_400_000 > 31) return "Un rendez-vous dure au plus 31 jours.";
   return null;
 }
+
+/** Période facultative d'une mission (jours « 2026-03-14 ») : la fin ne précède pas le début. Message d'erreur ou null. */
+export function missionPeriodError(startsOn: string | null, endsOn: string | null): string | null {
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  if ((startsOn && !iso.test(startsOn)) || (endsOn && !iso.test(endsOn))) return "Date inconnue.";
+  if (startsOn && endsOn && endsOn < startsOn) return "La date de fin est avant la date de début.";
+  return null;
+}

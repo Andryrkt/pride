@@ -213,6 +213,20 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     links: [{ label: "Calendrier général", href: "/dirigeants/calendrier" }, { label: "Plan d'action annuel", href: "/dirigeants/plan-action" }],
   },
   {
+    slug: "organigramme",
+    title: "Organigramme et missions des membres",
+    summary: "L'organigramme montre qui fait quoi : AG, conseil d'administration, bureau exécutif et commissions. Les missions confient à des membres les activités du plan d'action et d'autres tâches.",
+    steps: [
+      { text: "Ouvrez « Organigramme et missions » dans le menu. En haut, l'organigramme : les mandats en cours, les attributions de chaque rôle (« Attributions »), puis chaque commission avec son responsable, son équipe et le nombre d'activités du plan qu'elle porte." },
+      { text: "Plus bas, « Missions » : pour chaque activité du plan adopté de l'année, le responsable (ou « à désigner ») et les membres en appui. Choisissez le membre et le rôle, puis « Attribuer ». Un nouveau responsable remplace le précédent ; le membre reçoit un e-mail." },
+      { text: "« Confier une mission hors plan » : une tâche suivie dans la durée qui n'est pas une activité du plan (animer la page Facebook, tenir l'inventaire…), rattachée au bureau ou à une commission, avec une période facultative." },
+      { text: "« Retirer » à côté d'un nom : le membre n'a plus cette mission." },
+      { text: "Le bureau exécutif attribue toutes les missions. Un responsable de commission attribue, depuis son espace membre (« Organisation et missions »), celles des activités de sa commission, aux membres de son équipe. Chaque membre voit « Mes missions » au même endroit." },
+    ],
+    tips: ["Les missions se confient sur le plan adopté. Quand un plan révisé est adopté, les missions suivent les activités reprises.", "Le Coordonnateur voit dans « À traiter » le nombre d'activités sans responsable."],
+    links: [{ label: "Organigramme et missions", href: "/dirigeants/organigramme" }],
+  },
+  {
     slug: "commissions",
     title: "Commissions : responsables, équipes, demandes",
     summary: "Les responsables de commission sont désignés pour un an par le CA, le Coordonnateur ou l'administrateur.",
