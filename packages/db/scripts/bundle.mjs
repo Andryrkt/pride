@@ -12,6 +12,7 @@ await build({
     migrate: path.join(root, "scripts/migrate.ts"),
     seed: path.join(root, "scripts/seed.ts"),
     "import-plan-cosp-2027": path.join(root, "scripts/import-plan-cosp-2027.ts"),
+    "import-budget-cosp-2027": path.join(root, "scripts/import-budget-cosp-2027.ts"),
   },
   outdir: out,
   outExtension: { ".js": ".mjs" },
