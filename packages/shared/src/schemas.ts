@@ -139,6 +139,38 @@ export const cvSchema = z.object({
 });
 export type Cv = z.infer<typeof cvSchema>;
 
+/**
+ * Fiche de projet d'une activité du plan d'action (préparée par son responsable, validée par le bureau).
+ * Le brouillon peut rester incomplet : `projectSheetMissing` dit ce qui manque pour la soumettre.
+ */
+const day = z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Date inconnue").default("");
+export const projectSheetSchema = z.object({
+  context: optional(2000),
+  objectives: optional(2000),
+  audience: optional(500),
+  beneficiaries: z.number().int("Nombre de bénéficiaires : nombre entier").min(0).max(100_000).nullable().default(null),
+  location: optional(200),
+  startsOn: day,
+  endsOn: day,
+  steps: z.array(z.object({ when: short("Quand", 60), what: short("Quoi", 300), who: optional(120) })).max(15, "15 étapes au maximum"),
+  humanResources: optional(1000),
+  materials: optional(1000),
+  partners: optional(1000),
+  budget: z
+    .array(
+      z.object({
+        direction: z.enum(["DEPENSE", "RECETTE"]),
+        label: short("Libellé", 120),
+        quantity: z.number({ invalid_type_error: "Quantité : nombre" }).positive("Quantité : supérieure à zéro").max(100_000),
+        unitPrice: z.number({ invalid_type_error: "Prix unitaire : nombre" }).int("Prix unitaire : nombre entier d'ariary").min(0).max(100_000_000),
+      }),
+    )
+    .max(30, "30 lignes de budget au maximum"),
+  indicators: optional(1000),
+  risks: optional(1000),
+}).refine((s) => !s.startsOn || !s.endsOn || s.endsOn >= s.startsOn, { message: "La date de fin est avant la date de début.", path: ["endsOn"] });
+export type ProjectSheet = z.infer<typeof projectSheetSchema>;
+
 /** « Signaler un problème » (bug ou amélioration du site). */
 export const TICKET_KINDS = { BUG: "Bug : quelque chose ne marche pas", AMELIORATION: "Amélioration : une idée pour le site" } as const;
 export const ticketSchema = z.object({

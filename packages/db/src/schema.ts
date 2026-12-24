@@ -1013,6 +1013,32 @@ export const missions = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// Fiches de projet : préparation d'une activité du plan par son responsable, validation par le bureau
+// ---------------------------------------------------------------------------
+
+export const projectSheetStatus = pgEnum("project_sheet_status", ["BROUILLON", "SOUMISE", "VALIDEE", "A_REVOIR"]);
+
+/** Une fiche par activité du plan adopté ; contenu JSON validé par `projectSheetSchema` (packages/shared). */
+export const projectSheets = pgTable("project_sheets", {
+  id: id(),
+  activityId: text("activity_id")
+    .notNull()
+    .unique()
+    .references(() => actionPlanActivities.id),
+  status: projectSheetStatus("status").notNull().default("BROUILLON"),
+  content: jsonb("content").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: updatedAt(),
+  submittedBy: text("submitted_by"),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  decidedBy: text("decided_by"),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+  /** Commentaire du bureau (obligatoire pour « À revoir »). */
+  decisionNote: text("decision_note"),
+  createdAt: createdAt(),
+});
+
+// ---------------------------------------------------------------------------
 // Calendrier général annuel : rendez-vous saisis par le bureau (le reste vient du plan, des actualités et des AG)
 // ---------------------------------------------------------------------------
 
@@ -1221,9 +1247,14 @@ export const actionPlanObjectivesRelations = relations(actionPlanObjectives, ({ 
 
 export const actionPlanActivitiesRelations = relations(actionPlanActivities, ({ one, many }) => ({
   missions: many(missions),
+  sheet: one(projectSheets),
   plan: one(actionPlans, { fields: [actionPlanActivities.planId], references: [actionPlans.id] }),
   objective: one(actionPlanObjectives, { fields: [actionPlanActivities.objectiveId], references: [actionPlanObjectives.id] }),
   commission: one(commissions, { fields: [actionPlanActivities.commissionId], references: [commissions.id] }),
+}));
+
+export const projectSheetsRelations = relations(projectSheets, ({ one }) => ({
+  activity: one(actionPlanActivities, { fields: [projectSheets.activityId], references: [actionPlanActivities.id] }),
 }));
 
 export const missionsRelations = relations(missions, ({ one }) => ({

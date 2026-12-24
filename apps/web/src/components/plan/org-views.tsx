@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PLAN_CATEGORIES, planPeriodLabel, ROLE_LABELS, type MandateRole, type PlanCategory } from "@pride/shared";
 import { addFreeMissionAction, assignActivityAction, removeMissionAction } from "@/app/dirigeants/organigramme/actions";
 import { ActionForm } from "@/components/ui/action-form";
@@ -212,6 +213,7 @@ export function MyMissions({ missions }: { missions: Awaited<ReturnType<typeof m
                 : `Mission ${m.year} · ${m.commission ? `Commission ${m.commission.name}` : BUREAU}${m.startsOn || m.endsOn ? ` · du ${m.startsOn ? formatDate(m.startsOn) : "…"} au ${m.endsOn ? formatDate(m.endsOn) : "…"}` : ""}`}
             </span>
             {(m.activity?.expectedResult || m.description) && <span className="text-sm">{m.activity?.expectedResult ? `Résultat attendu : ${m.activity.expectedResult}` : m.description}</span>}
+            {m.activity && m.activity.plan.status === "ADOPTE" && <Link href={`/membre/fiches/${m.activity.id}`} className="self-start text-sm font-semibold text-brand-700 hover:underline">Fiche de projet</Link>}
           </li>
         ))}
       </ul>

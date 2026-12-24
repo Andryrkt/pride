@@ -190,6 +190,20 @@ export const GUIDE_MEMBRES: GuidePage[] = [
     links: [{ label: "Autodiscipline", href: "/membre/discipline" }],
   },
   {
+    slug: "fiche-projet",
+    title: "Préparer la fiche de projet d'une activité",
+    summary: "Quand une activité du plan d'action vous est confiée (responsable ou en appui), vous la préparez dans une fiche de projet, que le bureau exécutif valide avant le lancement.",
+    steps: [
+      { text: "Ouvrez « Mes fiches de projet » dans le menu (ou « Fiche de projet » sous la mission, dans « Organisation et missions »), puis l'activité." },
+      { text: "Remplissez les rubriques : contexte et objectifs, public visé, lieu et dates, déroulement (« Ajouter une étape »), moyens humains et matériels, partenaires, devis (« Ajouter une ligne » : quantité × prix unitaire, totaux calculés tout seuls), résultats attendus et risques." },
+      { text: "Cliquez sur « Enregistrer la fiche » aussi souvent que vous voulez : elle reste en préparation. Les membres en appui peuvent aussi la compléter." },
+      { text: "Responsable : quand tout est prêt, « Soumettre la fiche au bureau ». Si une rubrique obligatoire manque, la liste s'affiche. Le bureau est prévenu par e-mail ; la fiche ne se modifie plus pendant la validation." },
+      { text: "Vous recevez un e-mail à la décision. « À revoir » : lisez le commentaire du bureau, corrigez, enregistrez et soumettez de nouveau. « Validée » : l'activité peut être lancée. « Imprimer ou enregistrer en PDF » donne la fiche sur papier." },
+    ],
+    tips: ["Le devis est indicatif : rien n'est écrit dans la comptabilité. Le budget de votre commission est rappelé en haut de la fiche pour comparer.", "Pour modifier une fiche validée : « Rouvrir la fiche pour la modifier », puis soumettez-la de nouveau."],
+    links: [{ label: "Mes fiches de projet", href: "/membre/fiches" }],
+  },
+  {
     slug: "mon-budget",
     title: "Mon budget : suivre son argent et épargner",
     summary: "Une pratique d'intelligence financière : noter ses revenus et ses dépenses, voir où va l'argent, se fixer un objectif d'épargne.",
