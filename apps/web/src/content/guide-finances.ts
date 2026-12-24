@@ -80,7 +80,7 @@ export const GUIDE_FINANCES: GuidePage[] = [
     title: "Dépenses : de la pièce au paiement",
     summary: "Statuts, art. 22 : toute dépense passe par une pièce signée par le Trésorier et visée par un membre du conseil d'administration, avant d'être payée.",
     steps: [
-      { text: "Préparer (comptable ou Trésorier) : dans « Dépenses à viser », bloc « Nouvelle pièce de dépense », décrivez l'objet, choisissez la ligne du budget adopté, ou un compte « Hors budget », saisissez le montant, puis « Préparer la pièce ». Elle reçoit un numéro (PJ-0001…).", image: "depenses-1.png" },
+      { text: "Préparer (comptable ou Trésorier) : dans « Dépenses à viser », bloc « Nouvelle pièce de dépense », décrivez l'objet, choisissez la ligne du budget adopté, ou un compte « Hors budget », saisissez le montant ; si la dépense sert une activité du plan d'action, choisissez-la dans « Activité du plan d'action (facultatif) » (elle apparaîtra dans le suivi et l'évaluation) ; puis « Préparer la pièce ». Elle reçoit un numéro (PJ-0001…).", image: "depenses-1.png" },
       { text: "Aide de solidarité accordée : elle apparaît dans « Aides de solidarité accordées, pièce à préparer ». Cliquez sur « Préparer la pièce » : le montant et le compte « Aides de solidarité » sont repris, et la pièce est imputée à la ligne générale de ce compte si le budget en a une." },
       { text: "Signer : le Trésorier reçoit un e-mail, contrôle la pièce et clique sur « Signer (Trésorier) »." },
       { text: "Viser : les membres du conseil d'administration sont prévenus. Un membre du CA autre que le signataire clique sur « Viser (CA) »." },

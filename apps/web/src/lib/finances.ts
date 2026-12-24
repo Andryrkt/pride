@@ -123,7 +123,7 @@ export const EXPENSE_STATUS: Record<ExpenseStatus, [string, "yellow" | "green" |
 
 /** Pièces en cours (non payées, non rejetées), puis les 50 dernières traitées. */
 export async function expenseList() {
-  const withNames = { aid: { with: { member: true } }, line: { with: { commission: true } }, creator: true, signer: true, approver: true } as const;
+  const withNames = { aid: { with: { member: true } }, line: { with: { commission: true } }, activity: true, creator: true, signer: true, approver: true } as const;
   const [open, closed, aidsWithoutPiece] = await Promise.all([
     db.query.expenses.findMany({ where: inArray(schema.expenses.status, ["A_SIGNER", "A_VISER", "A_PAYER"]), orderBy: asc(schema.expenses.number), with: withNames }),
     db.query.expenses.findMany({ where: inArray(schema.expenses.status, ["PAYEE", "REJETEE"]), orderBy: desc(schema.expenses.number), limit: 50, with: withNames }),
@@ -179,9 +179,15 @@ export async function expenseBudgetLines() {
 }
 
 /** Imputation : une ligne du budget adopté (qui donne le compte), ou « hors budget » avec un compte de dépense. */
-export async function prepareExpense(e: { label: string; amount: number } & ({ budgetLineId: string } | { account: LedgerAccount }), actorId: string) {
+export async function prepareExpense(e: { label: string; amount: number; activityId?: string | null } & ({ budgetLineId: string } | { account: LedgerAccount }), actorId: string) {
   checkAmount(e.amount);
-  let values: { label: string; amount: number; account: string; budgetLineId?: string } = { label: e.label, amount: e.amount, account: "" };
+  let values: { label: string; amount: number; account: string; budgetLineId?: string; activityId?: string } = { label: e.label, amount: e.amount, account: "" };
+  if (e.activityId) {
+    // Activité d'un plan d'action en vigueur seulement (suivi et évaluation).
+    const activity = await db.query.actionPlanActivities.findFirst({ where: eq(schema.actionPlanActivities.id, e.activityId), with: { plan: true } });
+    if (activity?.plan.status !== "ADOPTE") throw new FinanceError("Cette activité ne fait pas partie d'un plan d'action en vigueur.");
+    values.activityId = activity.id;
+  }
   if ("budgetLineId" in e) {
     const line = (await expenseBudgetLines()).find((l) => l.id === e.budgetLineId);
     if (!line) throw new FinanceError("Cette ligne ne fait pas partie du budget adopté de l'année.");

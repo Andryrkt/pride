@@ -4,6 +4,7 @@
  */
 import { relations, sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -889,6 +890,8 @@ export const expenses = pgTable(
     account: text("account"),
     /** Ligne du budget adopté à laquelle la dépense est imputée (vide = hors budget). */
     budgetLineId: text("budget_line_id").references(() => budgetLines.id),
+    /** Activité du plan d'action que la dépense sert (facultatif) : réalisé par activité dans le suivi et l'évaluation. */
+    activityId: text("activity_id").references((): AnyPgColumn => actionPlanActivities.id),
     solidarityRequestId: text("solidarity_request_id").references(() => solidarityRequests.id),
     status: expenseStatus("status").notNull().default("A_SIGNER"),
     createdBy: text("created_by").notNull(),
@@ -1035,6 +1038,39 @@ export const projectSheets = pgTable("project_sheets", {
   decidedAt: timestamp("decided_at", { withTimezone: true }),
   /** Commentaire du bureau (obligatoire pour « À revoir »). */
   decisionNote: text("decision_note"),
+  createdAt: createdAt(),
+});
+
+// ---------------------------------------------------------------------------
+// Suivi et évaluation des activités du plan
+// ---------------------------------------------------------------------------
+
+export const followUpStatus = pgEnum("follow_up_status", ["A_VENIR", "EN_COURS", "REALISEE", "REPORTEE", "ANNULEE"]);
+/** Appréciation finale du bureau exécutif sur une activité réalisée ou annulée. */
+export const appraisal = pgEnum("appraisal", ["ATTEINT", "PARTIEL", "NON_ATTEINT"]);
+
+/** Suivi d'une activité du plan adopté, tenu par son responsable (et ses appuis) ou par le bureau, qui donne l'appréciation. */
+export const activityFollowUps = pgTable("activity_follow_ups", {
+  id: id(),
+  activityId: text("activity_id")
+    .notNull()
+    .unique()
+    .references(() => actionPlanActivities.id),
+  status: followUpStatus("status").notNull().default("A_VENIR"),
+  /** Avancement de 0 à 100 %. */
+  progress: integer("progress").notNull().default(0),
+  /** Date de réalisation (fin de l'activité). */
+  doneOn: date("done_on", { mode: "string" }),
+  participants: integer("participants"),
+  results: text("results"),
+  difficulties: text("difficulties"),
+  lessons: text("lessons"),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: updatedAt(),
+  appraisal: appraisal("appraisal"),
+  appraisalNote: text("appraisal_note"),
+  appraisedBy: text("appraised_by"),
+  appraisedAt: timestamp("appraised_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -1248,9 +1284,15 @@ export const actionPlanObjectivesRelations = relations(actionPlanObjectives, ({ 
 export const actionPlanActivitiesRelations = relations(actionPlanActivities, ({ one, many }) => ({
   missions: many(missions),
   sheet: one(projectSheets),
+  followUp: one(activityFollowUps),
+  expenses: many(expenses),
   plan: one(actionPlans, { fields: [actionPlanActivities.planId], references: [actionPlans.id] }),
   objective: one(actionPlanObjectives, { fields: [actionPlanActivities.objectiveId], references: [actionPlanObjectives.id] }),
   commission: one(commissions, { fields: [actionPlanActivities.commissionId], references: [commissions.id] }),
+}));
+
+export const activityFollowUpsRelations = relations(activityFollowUps, ({ one }) => ({
+  activity: one(actionPlanActivities, { fields: [activityFollowUps.activityId], references: [actionPlanActivities.id] }),
 }));
 
 export const projectSheetsRelations = relations(projectSheets, ({ one }) => ({
@@ -1265,6 +1307,7 @@ export const missionsRelations = relations(missions, ({ one }) => ({
 
 export const expensesRelations = relations(expenses, ({ one }) => ({
   line: one(budgetLines, { fields: [expenses.budgetLineId], references: [budgetLines.id] }),
+  activity: one(actionPlanActivities, { fields: [expenses.activityId], references: [actionPlanActivities.id] }),
   aid: one(solidarityRequests, { fields: [expenses.solidarityRequestId], references: [solidarityRequests.id] }),
   creator: one(members, { fields: [expenses.createdBy], references: [members.id], relationName: "expense_creator" }),
   signer: one(members, { fields: [expenses.signedBy], references: [members.id], relationName: "expense_signer" }),

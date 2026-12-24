@@ -4,6 +4,7 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Badge, Card } from "@/components/ui/card";
 import { Input, RequiredLegend, Select } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { plansOf } from "@/lib/action-plan";
 import { budgetFollowUp } from "@/lib/budget";
 import { accountLabel, EXPENSE_STATUS, expenseBudgetLines, expenseList, pieceRef } from "@/lib/finances";
 import { requireFinances } from "@/lib/session";
@@ -16,7 +17,7 @@ const who = (m?: { firstNames: string; lastName: string } | null) => (m ? `${m.f
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
   const { ok } = await searchParams;
   const v = await requireFinances();
-  const [{ open, closed, aidsWithoutPiece }, budgetLines, { lines: followUp }] = await Promise.all([expenseList(), expenseBudgetLines(), budgetFollowUp(new Date().getFullYear())]);
+  const [{ open, closed, aidsWithoutPiece }, budgetLines, { lines: followUp }, { adopted: plan }] = await Promise.all([expenseList(), expenseBudgetLines(), budgetFollowUp(new Date().getFullYear()), plansOf(new Date().getFullYear())]);
   // Reste de la ligne après toutes les pièces en cours (dont celle-ci) : négatif = dépassement.
   const restOf = (l: { account: string; commissionId: string | null }) => followUp.find((f) => f.account === l.account && f.commissionId === l.commissionId)?.reste;
 
@@ -70,6 +71,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                   <span className="font-bold">{e.label}</span>
                   <span className="text-sm text-muted">Pièce {pieceRef(e.number)} · {accountLabel(e.account)} · préparée par {who(e.creator)} le {formatDate(e.createdAt)}</span>
                   <BudgetNote line={e.line} rest={e.line ? restOf(e.line) : undefined} />
+                  {e.activity && <span className="text-sm text-muted">Activité du plan : {e.activity.title}</span>}
                   <div className="flex flex-wrap gap-2">
                     {e.signedAt && <Badge>Signée : {who(e.signer)}, {formatDate(e.signedAt)} ✓</Badge>}
                     {e.visaAt && <Badge>Visée : {who(e.approver)}, {formatDate(e.visaAt)} ✓</Badge>}
@@ -131,6 +133,12 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                 </optgroup>
               </Select>
               <Input label="Montant (Ar)" name="amount" type="number" min={1} step={1} required />
+              {plan && plan.activities.length > 0 && (
+                <Select label="Activité du plan d'action (facultatif)" name="activityId" defaultValue="" className="sm:col-span-3" hint="Pour suivre ce que coûte chaque activité dans le tableau de suivi et d'évaluation.">
+                  <option value="">Aucune (dépense courante)</option>
+                  {plan.activities.map((a) => <option key={a.id} value={a.id}>{a.title}{a.commission ? ` · Commission ${a.commission.name}` : ""}</option>)}
+                </Select>
+              )}
             </div>
             <SubmitButton className="self-start">Préparer la pièce</SubmitButton>
           </ActionForm>

@@ -1,5 +1,5 @@
 import type { ProjectSheet } from "./schemas";
-import { MONTH_NAMES, BUDGET_CATEGORIES, type BudgetCategory, AIDE_SOLIDARITE, AG_CATEGORIES_VOTANTES, AG_DELAI_CONVOCATION_JOURS, PART_SECTION, TARIFS, type Majorite, type SolidariteConcerne, type MemberCategory } from "./constants";
+import { type Appraisal, type FollowUpStatus, MONTH_NAMES, BUDGET_CATEGORIES, type BudgetCategory, AIDE_SOLIDARITE, AG_CATEGORIES_VOTANTES, AG_DELAI_CONVOCATION_JOURS, PART_SECTION, TARIFS, type Majorite, type SolidariteConcerne, type MemberCategory } from "./constants";
 
 /** Format « 10 000 Ar ». */
 export function formatAriary(amount: number): string {
@@ -308,4 +308,44 @@ export function projectSheetTotals(budget: ProjectSheet["budget"]) {
   const depenses = total("DEPENSE");
   const recettes = total("RECETTE");
   return { depenses, recettes, solde: recettes - depenses };
+}
+
+/**
+ * Suivi d'une activité : cohérence de l'état, de l'avancement (0 à 100) et de la date de réalisation.
+ * Une activité réalisée a une date et un avancement de 100 % ; une activité à venir n'a ni date ni avancement.
+ */
+export function followUpError(f: { status: FollowUpStatus; progress: number; doneOn: string | null; participants: number | null }): string | null {
+  if (!Number.isInteger(f.progress) || f.progress < 0 || f.progress > 100) return "L'avancement va de 0 à 100 %.";
+  if (f.participants !== null && (!Number.isInteger(f.participants) || f.participants < 0)) return "Le nombre de participants est un nombre entier.";
+  if (f.doneOn !== null && !/^\d{4}-\d{2}-\d{2}$/.test(f.doneOn)) return "Date de réalisation inconnue.";
+  if (f.status === "REALISEE" && !f.doneOn) return "Indiquez la date de réalisation.";
+  if (f.status === "REALISEE" && f.progress !== 100) return "Une activité réalisée est avancée à 100 %.";
+  if (f.status !== "REALISEE" && f.doneOn) return "La date de réalisation ne se donne que pour une activité réalisée.";
+  return null;
+}
+
+/** L'appréciation du bureau ne se donne qu'une fois l'activité terminée (réalisée ou annulée). */
+export const canAppraise = (status: FollowUpStatus) => status === "REALISEE" || status === "ANNULEE";
+
+/**
+ * Bilan d'un plan : activités par état, taux de réalisation (réalisées sur prévues, sans les annulées),
+ * avancement moyen et appréciations. Une activité sans suivi compte « à venir », à 0 %.
+ */
+export function evaluationSummary(rows: { status: FollowUpStatus | null; progress: number | null; appraisal: Appraisal | null }[]) {
+  const byStatus = { A_VENIR: 0, EN_COURS: 0, REALISEE: 0, REPORTEE: 0, ANNULEE: 0 } as Record<FollowUpStatus, number>;
+  const byAppraisal = { ATTEINT: 0, PARTIEL: 0, NON_ATTEINT: 0 } as Record<Appraisal, number>;
+  for (const r of rows) {
+    byStatus[r.status ?? "A_VENIR"]++;
+    if (r.appraisal) byAppraisal[r.appraisal]++;
+  }
+  const counted = rows.filter((r) => r.status !== "ANNULEE");
+  const planned = counted.length;
+  return {
+    total: rows.length,
+    byStatus,
+    byAppraisal,
+    /** Part des activités réalisées parmi celles qui restent prévues (0 à 1), null sans activité. */
+    realisationRate: planned ? byStatus.REALISEE / planned : null,
+    averageProgress: planned ? Math.round(counted.reduce((s, r) => s + (r.progress ?? 0), 0) / planned) : null,
+  };
 }

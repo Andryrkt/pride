@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectSheetMissing, projectSheetTotals, missionPeriodError, planMonths, calendarEntryError, planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
+import { followUpError, canAppraise, evaluationSummary, projectSheetMissing, projectSheetTotals, missionPeriodError, planMonths, calendarEntryError, planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
 import { applicationSchema, paymentRequestSchema, projectSheetSchema } from "./schemas";
 
 describe("règles des statuts", () => {
@@ -241,5 +241,38 @@ describe("fiche de projet", () => {
       { direction: "RECETTE", label: "Participations", quantity: 20, unitPrice: 2_000 },
     ])).toEqual({ depenses: 50_000, recettes: 40_000, solde: -10_000 });
     expect(projectSheetTotals([])).toEqual({ depenses: 0, recettes: 0, solde: 0 });
+  });
+});
+
+describe("suivi et évaluation", () => {
+  const f = (o: Partial<Parameters<typeof followUpError>[0]>) => followUpError({ status: "EN_COURS", progress: 50, doneOn: null, participants: null, ...o });
+  it("cohérence du suivi", () => {
+    expect(f({})).toBeNull();
+    expect(f({ status: "REALISEE", progress: 100, doneOn: "2026-04-10", participants: 30 })).toBeNull();
+    expect(f({ progress: 120 })).toBe("L'avancement va de 0 à 100 %.");
+    expect(f({ participants: -1 })).toBe("Le nombre de participants est un nombre entier.");
+    expect(f({ status: "REALISEE", progress: 100 })).toBe("Indiquez la date de réalisation.");
+    expect(f({ status: "REALISEE", progress: 80, doneOn: "2026-04-10" })).toBe("Une activité réalisée est avancée à 100 %.");
+    expect(f({ doneOn: "2026-04-10" })).toBe("La date de réalisation ne se donne que pour une activité réalisée.");
+  });
+  it("appréciation après la fin seulement", () => {
+    expect(canAppraise("REALISEE")).toBe(true);
+    expect(canAppraise("ANNULEE")).toBe(true);
+    expect(canAppraise("EN_COURS")).toBe(false);
+  });
+  it("bilan : taux sans les annulées, activités sans suivi à venir", () => {
+    const s = evaluationSummary([
+      { status: "REALISEE", progress: 100, appraisal: "ATTEINT" },
+      { status: "REALISEE", progress: 100, appraisal: "PARTIEL" },
+      { status: "EN_COURS", progress: 40, appraisal: null },
+      { status: null, progress: null, appraisal: null },
+      { status: "ANNULEE", progress: 0, appraisal: "NON_ATTEINT" },
+    ]);
+    expect(s.total).toBe(5);
+    expect(s.byStatus).toEqual({ A_VENIR: 1, EN_COURS: 1, REALISEE: 2, REPORTEE: 0, ANNULEE: 1 });
+    expect(s.realisationRate).toBe(0.5);
+    expect(s.averageProgress).toBe(60);
+    expect(s.byAppraisal).toEqual({ ATTEINT: 1, PARTIEL: 1, NON_ATTEINT: 1 });
+    expect(evaluationSummary([])).toMatchObject({ total: 0, realisationRate: null, averageProgress: null });
   });
 });

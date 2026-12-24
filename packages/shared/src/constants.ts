@@ -72,6 +72,12 @@ export const CALENDAR_KINDS = {
 } as const;
 export type CalendarKind = keyof typeof CALENDAR_KINDS;
 
+/** Suivi des activités du plan : état d'avancement et appréciation finale du bureau. */
+export const FOLLOW_UP_STATUS = { A_VENIR: "À venir", EN_COURS: "En cours", REALISEE: "Réalisée", REPORTEE: "Reportée", ANNULEE: "Annulée" } as const;
+export type FollowUpStatus = keyof typeof FOLLOW_UP_STATUS;
+export const APPRAISALS = { ATTEINT: "Objectif atteint", PARTIEL: "Objectif atteint en partie", NON_ATTEINT: "Objectif non atteint" } as const;
+export type Appraisal = keyof typeof APPRAISALS;
+
 export const MONTH_NAMES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"] as const;
 
 /** Assemblée générale : la convocation est envoyée au moins 15 jours avant la réunion. */

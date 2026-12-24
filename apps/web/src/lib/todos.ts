@@ -37,7 +37,7 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
   const now = new Date();
   const monthAgo = new Date(now.getTime() - 30 * 86_400_000);
 
-  const [applications, assemblies, exclusions, convs, [{ aids }], [{ offers }], [{ ideas }], [{ bugs }], [{ joins }], expenses, drafts, treasurer, pieces, planDrafts, unassigned, [{ sheets }]] = await Promise.all([
+  const [applications, assemblies, exclusions, convs, [{ aids }], [{ offers }], [{ ideas }], [{ bugs }], [{ joins }], expenses, drafts, treasurer, pieces, planDrafts, unassigned, [{ sheets }], [{ toAppraise }]] = await Promise.all([
     db.select({ status: schema.applications.status, n: count() }).from(schema.applications).where(inArray(schema.applications.status, ["SOUMISE", "ENTRETIEN", "VOTE_CA", "AGREEE"])).groupBy(schema.applications.status),
     db.query.assemblies.findMany({ where: or(inArray(schema.assemblies.status, ["PREPARATION", "CONVOQUEE", "EN_SEANCE"]), and(eq(schema.assemblies.status, "CLOTUREE"), gte(schema.assemblies.closedAt, monthAgo))) }),
     db.query.exclusionProcedures.findMany({ where: eq(schema.exclusionProcedures.status, "OUVERTE"), with: { member: true } }),
@@ -59,6 +59,13 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
       .innerJoin(schema.actionPlans, eq(schema.actionPlans.id, schema.actionPlanActivities.planId))
       .where(and(eq(schema.actionPlans.status, "ADOPTE"), eq(schema.actionPlans.year, now.getFullYear()), notExists(db.select({ id: schema.missions.id }).from(schema.missions).where(and(eq(schema.missions.activityId, schema.actionPlanActivities.id), eq(schema.missions.role, "RESPONSABLE")))))),
     db.select({ sheets: count() }).from(schema.projectSheets).where(eq(schema.projectSheets.status, "SOUMISE")),
+    // Activités réalisées ou annulées d'un plan en vigueur, pas encore appréciées par le bureau.
+    db
+      .select({ toAppraise: count() })
+      .from(schema.activityFollowUps)
+      .innerJoin(schema.actionPlanActivities, eq(schema.actionPlanActivities.id, schema.activityFollowUps.activityId))
+      .innerJoin(schema.actionPlans, eq(schema.actionPlans.id, schema.actionPlanActivities.planId))
+      .where(and(eq(schema.actionPlans.status, "ADOPTE"), inArray(schema.activityFollowUps.status, ["REALISEE", "ANNULEE"]), isNull(schema.activityFollowUps.appraisal))),
   ]);
   const missing = sg ? await missingDocuments() : [];
   const [[{ declared }], [{ numbers }]] = await Promise.all([
@@ -119,6 +126,7 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
   add(has("TRESORIER") && unread("TRESORIER"), { title: `${plural(unread("TRESORIER"), "message", "messages")} au Trésorier`, ref: "Messagerie des membres", href: "/dirigeants/messages", cta: "Répondre" });
 
   add(v.isBureau && sheets, { title: `${plural(sheets, "fiche de projet", "fiches de projet")} à valider`, ref: "Soumises par les responsables d'activité", href: "/dirigeants/fiches", cta: "Valider" });
+  add(v.isBureau && toAppraise, { title: `${plural(toAppraise, "activité terminée", "activités terminées")} à apprécier`, ref: "Suivi et évaluation du plan d'action", href: "/dirigeants/suivi", cta: "Apprécier" });
 
   // Tous les dirigeants du CA et du bureau
   add((v.isCA || v.isBureau) && aids, { title: `${plural(aids, "demande", "demandes")} d'aide de solidarité`, ref: "50 000 Ar au membre, 25 000 Ar à la famille", href: "/dirigeants/solidarite", cta: "Décider" });

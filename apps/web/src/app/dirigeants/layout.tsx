@@ -38,6 +38,7 @@ export default async function DirigeantsLayout({ children }: { children: React.R
         { href: "/dirigeants/calendrier", label: "Calendrier général" },
         { href: "/dirigeants/organigramme", label: "Organigramme et missions" },
         { href: "/dirigeants/fiches", label: "Fiches de projet", badge: v.isBureau ? sheets : 0 },
+        { href: "/dirigeants/suivi", label: "Suivi et évaluation" },
         { href: "/dirigeants/ag", label: "Assemblées générales" },
         { href: "/dirigeants/documents", label: "Documents officiels" },
         { href: "/dirigeants/actualites", label: "Actualités et événements" },
