@@ -57,7 +57,13 @@ export function EvaluationTable({ board, linkBase }: { board: Board; linkBase: s
           if (!rows.length) return null;
           return (
             <tbody key={o.id}>
-              <tr className="border-t border-line bg-paper/60"><th colSpan={7} className="px-4 py-2 font-bold">Objectif {i + 1} : {o.title}</th></tr>
+              <tr className="border-t border-line bg-paper/60">
+                <th colSpan={7} className="px-4 py-2 text-left">
+                  <span className="font-bold">Objectif {i + 1} : {o.title}</span>
+                  {/* Description de l'objectif : son but et ses cibles chiffrées (ex. plan COSP : « Cibles indicatives 2027 : … »). */}
+                  {o.description && <span className="mt-0.5 block text-[13px] font-normal whitespace-pre-line text-muted">{o.description}</span>}
+                </th>
+              </tr>
               {rows.map(({ activity: a, followUp: f, planned, spent, responsable }) => {
                 const status = f?.status ?? "A_VENIR";
                 return (
@@ -97,6 +103,7 @@ export function FollowUpPage({ a, back, sheetHref }: { a: Access; back: { href: 
           <h2 className="text-lg font-bold">Prévu</h2>
           <p><span className="font-semibold">Période :</span> {planPeriodLabel(activity.startMonth, activity.endMonth)}</p>
           <p><span className="font-semibold">Résultat attendu :</span> {activity.expectedResult || "non précisé"}</p>
+          {activity.objective.description && <p className="text-sm whitespace-pre-line text-muted"><span className="font-semibold">Objectif « {activity.objective.title} » :</span> {activity.objective.description}</p>}
           <p><span className="font-semibold">Bénéficiaires :</span> {planned.beneficiaries ?? "non précisé (fiche de projet)"}</p>
           <p><span className="font-semibold">Devis :</span> {planned.devis !== null ? formatAriary(planned.devis) : "pas de devis (fiche de projet)"}</p>
         </Card>
