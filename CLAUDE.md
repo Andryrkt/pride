@@ -22,7 +22,7 @@ L'équipe de développement est composée de bénévoles. Parlez en **français*
 - `apps/mobile` : Expo SDK 53, Expo Router, NativeWind 4 (Tailwind 3). React Navigation est figé via `pnpm.overrides` (versions de SDK 53).
 - `packages/db` : **Drizzle ORM** (pas Prisma) + PostgreSQL 16. Les migrations se trouvent dans `packages/db/migrations`.
   - Nouvelle migration : `pnpm --filter @pride/db migrate:new`.
-  - Appliquer les migrations : `pnpm db:deploy`.
+  - Appliquer les migrations : `pnpm db:deploy` (en local). **En production, rien à lancer** : le conteneur `web` les applique à chaque démarrage (`docker/entrypoint.sh` → `node migrator/migrate.mjs`) ; redéployer depuis `main`, puis vérifier « Base de données à jour. » dans ses journaux (voir le README, « Migrations de la base en production »).
 - `packages/shared` : règles des statuts et schémas Zod, partagés entre le web, le mobile et le serveur.
 - Fichiers : S3/MinIO, ou disque si `S3_ENDPOINT` est vide (cas de la production : volume `uploads`, MinIO ayant retiré ses images de Docker Hub). E-mails : Nodemailer (Mailpit en local).
 - Paiements : **pas de lien direct avec les opérateurs** (choix validé : le paiement direct ne rassure pas encore à Madagascar). Le membre envoie l'argent par son menu habituel, déclare la référence, le comptable vérifie. Les frais d'envoi sont à la charge du membre.

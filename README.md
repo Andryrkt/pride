@@ -49,7 +49,7 @@ docker compose up -d
 cp .env.example apps/web/.env.local     # puis changez BETTER_AUTH_SECRET (openssl rand -base64 32)
 
 # 4. Base de données : tables + données initiales (CA, bureau, commissions, articles, comptes de démo)
-pnpm db:deploy
+pnpm db:deploy                           # en local seulement : en production, l'image applique les migrations elle-même
 pnpm db:seed
 
 # 5. Site web
@@ -140,7 +140,22 @@ docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml exec web node migrator/seed.mjs   # une seule fois (SEED_DEMO=0 par défaut en production)
 ```
 
-Au démarrage, l'image applique automatiquement les migrations. Dokploy fournit le certificat HTTPS (onglet Domains).
+Dokploy fournit le certificat HTTPS (onglet Domains).
+
+### Migrations de la base en production
+
+**Il n'y a pas de commande à lancer** : `pnpm db:deploy` sert en local. En production, à chaque démarrage, le conteneur `web` applique les migrations qui manquent (`docker/entrypoint.sh` lance `node migrator/migrate.mjs`, le même script que `pnpm db:deploy`), puis démarre le site. Les migrations déjà passées ne sont pas rejouées.
+
+Pour mettre en production une version qui contient de nouvelles migrations (`packages/db/migrations`) :
+
+1. **Sauvegardez la base** avant (les statuts demandent de toute façon une sauvegarde mensuelle) :
+   ```bash
+   docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" pride' > pride-$(date +%F).sql
+   ```
+2. **Redéployez** l'application depuis `main` dans Dokploy (ou `docker compose -f docker-compose.prod.yml up -d --build`).
+3. **Vérifiez les journaux** du conteneur `web` (onglet Logs de Dokploy, ou `docker compose -f docker-compose.prod.yml logs web`) : au démarrage, « Application des migrations… » puis « Base de données à jour. ».
+
+Si une migration échoue, le site **ne démarre pas** : l'erreur est dans ces journaux, et le conteneur redémarre en boucle (`restart: always`) jusqu'à la correction. Les migrations en attente s'appliquent dans **une seule transaction** : si l'une échoue, aucune n'est appliquée et la base reste telle qu'avant. Pour relancer les migrations sans redéployer, une fois le site démarré : `docker compose -f docker-compose.prod.yml exec web node migrator/migrate.mjs`.
 
 **Sauvegardes** : les statuts demandent une sauvegarde mensuelle. Planifiez par exemple `pg_dump` et une copie du volume des fichiers (`uploads`).
 
