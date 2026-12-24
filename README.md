@@ -167,6 +167,14 @@ docker compose -f docker-compose.prod.yml exec web node migrator/import-plan-cos
 
 Le script ne fait rien si un plan d'action 2027 existe déjà, et n'écrit rien en cas d'erreur. Ensuite, le bureau exécutif le relit dans Dirigeants › Plan d'action annuel, puis le CA l'adopte. En local : `pnpm --filter @pride/db import:plan-cosp-2027`.
 
+Son budget prévisionnel (7 lignes de dépense, 2 350 000 Ar) se saisit de la même façon dans le **brouillon du budget 2027** :
+
+```bash
+docker compose -f docker-compose.prod.yml exec web node migrator/import-budget-cosp-2027.mjs
+```
+
+Il remplit le brouillon 2027 s'il est vide (ou le crée), et ne fait rien si le budget 2027 est déjà adopté ou si son brouillon a déjà des lignes. Ensuite : relecture dans Finances › Budget (les recettes sont à ajouter), puis adoption par le CA. En local : `pnpm --filter @pride/db import:budget-cosp-2027`.
+
 **Sauvegardes** : les statuts demandent une sauvegarde mensuelle. Planifiez par exemple `pg_dump` et une copie du volume des fichiers (`uploads`).
 
 ---
