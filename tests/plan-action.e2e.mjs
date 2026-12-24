@@ -103,7 +103,8 @@ try {
   await sg.reload();
   // Seul l'objectif sans activité propose « Retirer l'objectif ».
   await sg.getByRole("button", { name: "Retirer l'objectif" }).click();
-  await sg.getByText("Objectif retiré.").waitFor();
+  // La carte de l'objectif (et son message) disparaît de la page : c'est la confirmation.
+  await sg.getByRole("heading", { name: new RegExp(esc(o2)) }).waitFor({ state: "detached" });
   await ca.reload();
   await ca.getByRole("button", { name: "Adopter le plan d'action" }).click();
   await ca.getByText(/adopté : il est maintenant verrouillé/).waitFor();
