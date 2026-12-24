@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
+import { planMonths, calendarEntryError, planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
 import { applicationSchema, paymentRequestSchema } from "./schemas";
 
 describe("règles des statuts", () => {
@@ -187,5 +187,23 @@ describe("plan d'action annuel", () => {
     expect(planPeriodLabel(3, null)).toBe("mars");
     expect(planPeriodLabel(3, 3)).toBe("mars");
     expect(planPeriodLabel(3, 6)).toBe("mars à juin");
+  });
+});
+
+describe("calendrier général", () => {
+  it("mois couverts par une activité", () => {
+    expect(planMonths(null, null)).toEqual([]);
+    expect(planMonths(3, null)).toEqual([3]);
+    expect(planMonths(3, 3)).toEqual([3]);
+    expect(planMonths(3, 6)).toEqual([3, 4, 5, 6]);
+  });
+  it("dates d'un rendez-vous", () => {
+    expect(calendarEntryError("2026-03-14", null, 2026)).toBeNull();
+    expect(calendarEntryError("2026-12-30", "2027-01-02", 2026)).toBeNull();
+    expect(calendarEntryError("", null, 2026)).toBe("Indiquez la date.");
+    expect(calendarEntryError("2027-01-05", null, 2026)).toBe("La date doit tomber en 2026.");
+    expect(calendarEntryError("2026-03-14", "2026-03-10", 2026)).toBe("La date de fin est avant la date de début.");
+    expect(calendarEntryError("2026-03-01", "2026-05-01", 2026)).toBe("Un rendez-vous dure au plus 31 jours.");
+    expect(calendarEntryError("2026-03-14", "abc", 2026)).toBe("Date de fin inconnue.");
   });
 });

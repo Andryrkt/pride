@@ -199,6 +199,20 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     links: [{ label: "Plan d'action annuel", href: "/dirigeants/plan-action" }],
   },
   {
+    slug: "calendrier",
+    title: "Le calendrier général de l'année",
+    summary: "Le calendrier répartit dans le temps les activités du plan d'action et réunit toutes les dates de l'année : AG, événements, formations et rendez-vous du bureau.",
+    steps: [
+      { text: "Ouvrez « Calendrier général » dans le menu et choisissez l'année. En haut, la grille des 12 mois montre chaque activité du plan adopté sur sa période, regroupée par catégorie. Le mois en cours est mis en évidence." },
+      { text: "Tant qu'un brouillon de plan est en préparation, « Brouillon en préparation » affiche sa grille à la place du plan adopté. Les membres ne voient que le plan adopté." },
+      { text: "« Mois par mois » liste les dates de chaque mois : les AG (celles en préparation pour les dirigeants seulement), les événements et les formations publiés, et les activités du plan en cours ce mois-là. Ces dates apparaissent toutes seules." },
+      { text: "Bureau exécutif : « Ajouter un rendez-vous » pour ce qui n'existe nulle part ailleurs (réunion du CA ou du bureau, échéance, fête). Choisissez « Tous les membres » ou « Dirigeants seulement » ; un rendez-vous peut durer plusieurs jours (« Jusqu'au »)." },
+      { text: "« Retirer » sous un rendez-vous saisi le supprime du calendrier. Les AG, événements et formations se modifient à leur place habituelle." },
+    ],
+    tips: ["Les membres consultent le calendrier dans leur espace (« Calendrier »).", "Pour changer la période d'une activité, modifiez le plan d'action (plan révisé s'il est déjà adopté)."],
+    links: [{ label: "Calendrier général", href: "/dirigeants/calendrier" }, { label: "Plan d'action annuel", href: "/dirigeants/plan-action" }],
+  },
+  {
     slug: "commissions",
     title: "Commissions : responsables, équipes, demandes",
     summary: "Les responsables de commission sont désignés pour un an par le CA, le Coordonnateur ou l'administrateur.",

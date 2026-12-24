@@ -258,3 +258,25 @@ export function planPeriodLabel(start: number | null, end: number | null): strin
   if (end === null || end === start) return MOIS[start - 1]!;
   return `${MOIS[start - 1]} à ${MOIS[end - 1]}`;
 }
+
+/** Mois (1 à 12) couverts par une activité du plan ; vide si la période est à préciser. */
+export function planMonths(start: number | null, end: number | null): number[] {
+  if (start === null) return [];
+  const last = end ?? start;
+  return Array.from({ length: Math.max(last - start + 1, 1) }, (_, i) => start + i);
+}
+
+/**
+ * Rendez-vous du calendrier : jours au format « 2026-03-14 ». Renvoie un message d'erreur, ou null.
+ * Le premier jour doit tomber dans l'année du calendrier ; un rendez-vous sur plusieurs jours dure au plus 31 jours.
+ */
+export function calendarEntryError(day: string, endDay: string | null, year: number): string | null {
+  const iso = /^\d{4}-\d{2}-\d{2}$/;
+  if (!iso.test(day) || Number.isNaN(Date.parse(day))) return "Indiquez la date.";
+  if (Number(day.slice(0, 4)) !== year) return `La date doit tomber en ${year}.`;
+  if (endDay === null) return null;
+  if (!iso.test(endDay) || Number.isNaN(Date.parse(endDay))) return "Date de fin inconnue.";
+  if (endDay < day) return "La date de fin est avant la date de début.";
+  if ((Date.parse(endDay) - Date.parse(day)) / 86_400_000 > 31) return "Un rendez-vous dure au plus 31 jours.";
+  return null;
+}

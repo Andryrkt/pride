@@ -62,6 +62,16 @@ export const PLAN_CATEGORIES = {
 } as const;
 export type PlanCategory = keyof typeof PLAN_CATEGORIES;
 
+/** Calendrier général : types de rendez-vous saisis par le bureau (colonne texte, comme `PLAN_CATEGORIES`). */
+export const CALENDAR_KINDS = {
+  REUNION_CA: "Réunion du conseil d'administration",
+  REUNION_BUREAU: "Réunion du bureau exécutif",
+  ECHEANCE: "Échéance",
+  FETE: "Fête ou journée",
+  AUTRE: "Autre rendez-vous",
+} as const;
+export type CalendarKind = keyof typeof CALENDAR_KINDS;
+
 export const MONTH_NAMES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"] as const;
 
 /** Assemblée générale : la convocation est envoyée au moins 15 jours avant la réunion. */
