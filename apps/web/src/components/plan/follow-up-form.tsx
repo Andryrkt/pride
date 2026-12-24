@@ -1,17 +1,21 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { FOLLOW_UP_STATUS, type FollowUpStatus } from "@pride/shared";
 import { saveFollowUpAction } from "@/app/membre/suivi/actions";
 import { Card } from "@/components/ui/card";
 import { FormMessage, Input, Select, Textarea } from "@/components/ui/field";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Button } from "@/components/ui/button";
 import { initialFormState } from "@/lib/utils";
 
 export type FollowUpValues = { status: FollowUpStatus; progress: number; doneOn: string; participants: string; results: string; difficulties: string; lessons: string };
 
-/** Mise à jour du suivi : champs contrôlés, pour qu'une erreur ne fasse perdre aucun choix. */
+/**
+ * Mise à jour du suivi : champs contrôlés, envoyés par `onSubmit` et non par `<form action>`, car React 19 remet alors
+ * le formulaire à zéro après l'envoi et une liste déroulante contrôlée reviendrait à sa valeur de départ.
+ */
 export function FollowUpForm({ activityId, initial }: { activityId: string; initial: FollowUpValues }) {
   const [state, action] = useActionState(saveFollowUpAction.bind(null, activityId), initialFormState);
+  const [pending, startTransition] = useTransition();
   const [f, setF] = useState(initial);
   const set = <K extends keyof FollowUpValues>(k: K, v: FollowUpValues[K]) => setF((x) => ({ ...x, [k]: v }));
   const done = f.status === "REALISEE";
@@ -20,7 +24,14 @@ export function FollowUpForm({ activityId, initial }: { activityId: string; init
     <Card>
       <h2 className="mb-1 text-xl font-bold">Mettre à jour le suivi</h2>
       <p className="mb-3 text-sm text-muted">À chaque étape importante, et à la fin de l'activité : ce qui a été fait, les résultats, les difficultés.</p>
-      <form action={action} className="flex flex-col gap-3">
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          startTransition(() => action(data));
+        }}
+      >
         <FormMessage state={state} />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Select label="État" name="status" value={f.status} onChange={(e) => { const s = e.target.value as FollowUpStatus; setF((x) => ({ ...x, status: s, progress: s === "REALISEE" ? 100 : s === "A_VENIR" ? 0 : x.progress, doneOn: s === "REALISEE" ? x.doneOn : "" })); }}>
@@ -35,7 +46,7 @@ export function FollowUpForm({ activityId, initial }: { activityId: string; init
           <Textarea label="Difficultés rencontrées" name="difficulties" maxLength={2000} value={f.difficulties} onChange={(e) => set("difficulties", e.target.value)} className="[&_textarea]:min-h-20" />
           <Textarea label="Leçons et recommandations" name="lessons" maxLength={2000} value={f.lessons} onChange={(e) => set("lessons", e.target.value)} hint="Ce qu'il faudra refaire ou changer l'an prochain." className="[&_textarea]:min-h-20" />
         </div>
-        <SubmitButton className="self-start">Enregistrer le suivi</SubmitButton>
+        <Button type="submit" disabled={pending} className="self-start">{pending ? "Envoi…" : "Enregistrer le suivi"}</Button>
       </form>
     </Card>
   );
