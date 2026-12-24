@@ -1,12 +1,11 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { formatAriary, projectSheetTotals, type ProjectSheet } from "@pride/shared";
 import { saveSheetAction } from "@/app/membre/fiches/actions";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormMessage, Input, Select, Textarea } from "@/components/ui/field";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { initialFormState } from "@/lib/utils";
 
 type Step = ProjectSheet["steps"][number];
@@ -15,9 +14,14 @@ const NEW_STEP: Step = { when: "", what: "", who: "" };
 const NEW_LINE = { direction: "DEPENSE", label: "", quantity: "1", unitPrice: "" } as const;
 type LineDraft = { direction: Line["direction"]; label: string; quantity: string; unitPrice: string };
 
-/** Formulaire de la fiche de projet : rubriques, étapes et devis ajoutés ligne par ligne, totaux calculés en direct. */
+/**
+ * Formulaire de la fiche de projet : rubriques, étapes et devis ajoutés ligne par ligne, totaux calculés en direct.
+ * Envoyé par `onSubmit` et non par `<form action>` : React 19 remet alors le formulaire à zéro après l'envoi, et la
+ * liste « Sens » d'une ligne de recette réafficherait « Dépense » (l'état, lui, reste juste).
+ */
 export function SheetForm({ activityId, initial }: { activityId: string; initial: ProjectSheet }) {
   const [state, action] = useActionState(saveSheetAction.bind(null, activityId), initialFormState);
+  const [pending, startTransition] = useTransition();
   const [s, setS] = useState(initial);
   const [lines, setLines] = useState<LineDraft[]>(initial.budget.map((l) => ({ ...l, quantity: String(l.quantity), unitPrice: String(l.unitPrice) })));
   const set = <K extends keyof ProjectSheet>(k: K, v: ProjectSheet[K]) => setS((x) => ({ ...x, [k]: v }));
@@ -32,7 +36,14 @@ export function SheetForm({ activityId, initial }: { activityId: string; initial
     );
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <input type="hidden" name="sheet" value={JSON.stringify({ ...s, budget })} />
       <FormMessage state={state} />
       <Card className="flex flex-col gap-3">
@@ -97,7 +108,7 @@ export function SheetForm({ activityId, initial }: { activityId: string; initial
         {text("indicators", "Résultats attendus et indicateurs", 1000, "Comment on saura que l'activité a réussi (ex. : 4 ateliers, 80 participants, 70 % satisfaits).")}
         {text("risks", "Risques et solutions", 1000, "Ce qui pourrait mal se passer, et comment y répondre.")}
       </Card>
-      <SubmitButton className="self-start">Enregistrer la fiche</SubmitButton>
+      <Button type="submit" disabled={pending} className="self-start">{pending ? "Envoi…" : "Enregistrer la fiche"}</Button>
     </form>
   );
 }
