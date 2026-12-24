@@ -8,7 +8,11 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = process.argv[2] ?? path.join(root, "dist");
 mkdirSync(out, { recursive: true });
 await build({
-  entryPoints: { migrate: path.join(root, "scripts/migrate.ts"), seed: path.join(root, "scripts/seed.ts") },
+  entryPoints: {
+    migrate: path.join(root, "scripts/migrate.ts"),
+    seed: path.join(root, "scripts/seed.ts"),
+    "import-plan-cosp-2027": path.join(root, "scripts/import-plan-cosp-2027.ts"),
+  },
   outdir: out,
   outExtension: { ".js": ".mjs" },
   bundle: true,
