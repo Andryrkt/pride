@@ -30,6 +30,19 @@ try {
   await page.setInputFiles('input[name="doc_CIN"]', "doc.png");
   await page.setInputFiles('input[name="doc_CV"]', "cv.pdf");
   await page.setInputFiles('input[name="doc_LETTRE"]', "cv.pdf");
+  // Refus (consentement non coché) : les pièces jointes et les champs doivent rester pour le second envoi.
+  // Le message d'erreur est déjà affiché depuis l'envoi à vide : on attend la réponse du serveur, puis la fin de l'envoi.
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/adhesion"),
+    page.getByRole("button", { name: "Envoyer ma candidature" }).click(),
+  ]);
+  await page.getByRole("button", { name: "Envoyer ma candidature", disabled: false }).waitFor();
+  await page.waitForTimeout(300);
+  const kept = await page.$$eval('input[type="file"][name^="doc_"]', (els) => els.filter((el) => el.files?.length).length);
+  if (kept !== 4) throw new Error(`pièces jointes perdues après un refus : ${kept} / 4`);
+  await page.getByText("4 / 4 pièces jointes").waitFor();
+  if ((await page.inputValue("#lastName")) !== "Rakoto") throw new Error("le nom saisi est effacé après un refus");
+  log("refus sans consentement : les 4 pièces jointes et les champs sont gardés");
   await page.check('input[name="consent"]');
   await shot(page, "1-adhesion-rempli");
   await page.getByRole("button", { name: "Envoyer ma candidature" }).click();
