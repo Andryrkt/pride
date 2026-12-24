@@ -157,6 +157,16 @@ Pour mettre en production une version qui contient de nouvelles migrations (`pac
 
 Si une migration échoue, le site **ne démarre pas** : l'erreur est dans ces journaux, et le conteneur redémarre en boucle (`restart: always`) jusqu'à la correction. Les migrations en attente s'appliquent dans **une seule transaction** : si l'une échoue, aucune n'est appliquée et la base reste telle qu'avant. Pour relancer les migrations sans redéployer, une fois le site démarré : `docker compose -f docker-compose.prod.yml exec web node migrator/migrate.mjs`.
 
+### Importer le plan d'action COSP 2027
+
+Le plan d'action annuel COSP 2027 (orientation scolaire et professionnelle : 5 axes, 29 activités) s'importe **en brouillon**, une seule fois, après le déploiement de la version qui contient le script :
+
+```bash
+docker compose -f docker-compose.prod.yml exec web node migrator/import-plan-cosp-2027.mjs
+```
+
+Le script ne fait rien si un plan d'action 2027 existe déjà, et n'écrit rien en cas d'erreur. Ensuite, le bureau exécutif le relit dans Dirigeants › Plan d'action annuel, puis le CA l'adopte. En local : `pnpm --filter @pride/db import:plan-cosp-2027`.
+
 **Sauvegardes** : les statuts demandent une sauvegarde mensuelle. Planifiez par exemple `pg_dump` et une copie du volume des fichiers (`uploads`).
 
 ---
