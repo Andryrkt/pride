@@ -36,13 +36,15 @@ async function login(email) {
   }
   return page;
 }
+/** Texte littéral dans une expression régulière (les titres contiennent « (fictif) »). */
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const formWith = (page, button) => page.locator("form", { has: page.getByRole("button", { name: button, exact: true }) });
 
 async function addObjective(page, title) {
   const form = formWith(page, "Ajouter l'objectif");
   await form.getByLabel("Intitulé de l'objectif").fill(title);
   await form.getByRole("button", { name: "Ajouter l'objectif" }).click();
-  await page.getByRole("heading", { name: new RegExp(`Objectif \\d+ : ${title}`) }).waitFor();
+  await page.getByRole("heading", { name: new RegExp(`Objectif \\d+ : ${esc(title)}`) }).waitFor();
 }
 async function addActivity(page, { objective, title, category, commission, start, end, result }) {
   const form = formWith(page, "Ajouter l'activité");
@@ -120,7 +122,7 @@ try {
   const membre = await login("membre@pride.local");
   await membre.getByRole("link", { name: "Plan d'action", exact: true }).click();
   await membre.waitForURL(/\/membre\/plan-action/);
-  await membre.getByRole("heading", { name: new RegExp(`Objectif 1 : ${o1.replace(/[()]/g, "\\$&")}`) }).waitFor();
+  await membre.getByRole("heading", { name: new RegExp(`Objectif 1 : ${esc(o1)}`) }).waitFor();
   await membre.getByText("Résultat attendu : 4 ateliers, 80 participants").first().waitFor();
   await membre.goto(PAGE);
   await membre.waitForURL(`${BASE}/membre`);
