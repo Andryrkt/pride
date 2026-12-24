@@ -89,7 +89,7 @@ try {
   const admin = await login("admin@pride.local");
   await admin.goto(`${BASE}/dirigeants/fiches/${created.activity}`);
   await admin.getByText("Premier atelier").waitFor();
-  if (await admin.getByRole("button", { name: "Enregistrer la décision" }).count()) fail("l'administrateur peut décider");
+  if (await admin.getByRole("button", { name: /Valider la fiche|Renvoyer à revoir/ }).count()) fail("l'administrateur peut décider");
   log("administrateur : fiche en lecture, pas de décision");
 
   // 3. Le Coordonnateur (bureau) : tâche, « À revoir » avec commentaire obligatoire
@@ -98,11 +98,12 @@ try {
   await coord.getByText(/fiches? de projet à valider/).first().waitFor();
   await coord.goto(`${BASE}/dirigeants/fiches?annee=${year}`);
   await coord.getByRole("link", { name: title }).click();
-  await coord.getByLabel("Décision").selectOption("A_REVOIR");
-  await coord.getByRole("button", { name: "Enregistrer la décision" }).click();
+  await coord.getByRole("button", { name: "Renvoyer à revoir" }).click();
   await coord.getByText("Expliquez ce qu'il faut revoir.").waitFor();
-  await coord.getByLabel("Commentaire (obligatoire pour « À revoir »)").fill("Précisez le lieu des ateliers.");
-  await coord.getByRole("button", { name: "Enregistrer la décision" }).click();
+  // Après l'erreur, le choix « à revoir » ne doit pas se transformer en validation.
+  if ((await one("select status from project_sheets where activity_id = $1", [created.activity])).status !== "SOUMISE") fail("la fiche a changé d'état après une décision refusée");
+  await coord.getByLabel("Commentaire (obligatoire pour « Renvoyer à revoir »)").fill("Précisez le lieu des ateliers.");
+  await coord.getByRole("button", { name: "Renvoyer à revoir" }).click();
   await badge(coord, "À revoir").waitFor();
   log("Coordonnateur : tâche « à valider », commentaire exigé, fiche renvoyée « à revoir »");
 
@@ -115,7 +116,7 @@ try {
   await badge(leader, "Soumise au bureau").waitFor();
   await coord.reload();
   await coord.getByText("CLT Tsiadana").waitFor();
-  await coord.getByRole("button", { name: "Enregistrer la décision" }).click();
+  await coord.getByRole("button", { name: "Valider la fiche" }).click();
   await badge(coord, "Validée").waitFor();
   await leader.reload();
   await badge(leader, "Validée").waitFor();

@@ -233,7 +233,7 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     steps: [
       { text: "Ouvrez « Fiches de projet » dans le menu (pastille = fiches à valider ; un e-mail arrive aussi au bureau à chaque soumission). Le tableau donne, pour chaque activité du plan adopté de l'année, son responsable et l'état de sa fiche." },
       { text: "Ouvrez une fiche soumise. Lisez les rubriques et le devis ; en haut, le budget adopté de la commission (prévu et reste) permet de comparer, avec une alerte si le devis dépasse le reste." },
-      { text: "Bureau exécutif : choisissez « Valider la fiche » ou « À revoir » (commentaire obligatoire), puis « Enregistrer la décision ». Le responsable est prévenu par e-mail. On ne valide pas la fiche d'une activité dont on est soi-même responsable." },
+      { text: "Bureau exécutif : cliquez sur « Valider la fiche », ou écrivez un commentaire et cliquez sur « Renvoyer à revoir » (commentaire obligatoire). Le responsable est prévenu par e-mail. On ne valide pas la fiche d'une activité dont on est soi-même responsable." },
       { text: "Le bureau peut aussi compléter une fiche en préparation. « Imprimer ou enregistrer en PDF » donne la fiche sur papier." },
     ],
     tips: ["Le devis d'une fiche est indicatif : les dépenses réelles passent toujours par une pièce de dépense signée et visée."],

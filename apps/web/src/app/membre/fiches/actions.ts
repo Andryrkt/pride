@@ -42,7 +42,10 @@ export async function submitSheetAction(activityId: string): Promise<FormState> 
 }
 
 export async function decideSheetAction(activityId: string, _p: FormState, f: FormData): Promise<FormState> {
-  const decision = String(f.get("decision") ?? "") === "A_REVOIR" ? "A_REVOIR" : "VALIDEE";
+  // Bouton cliqué ; sans décision explicite (ancien formulaire, envoi incomplet), rien n'est validé.
+  const raw = String(f.get("decision") ?? "");
+  if (raw !== "VALIDEE" && raw !== "A_REVOIR") return { ok: false, message: "Choisissez « Valider la fiche » ou « Renvoyer à revoir »." };
+  const decision = raw;
   const note = String(f.get("note") ?? "").trim().slice(0, 1000);
   return run(activityId, async (v) => {
     const a = await decideSheet(v, activityId, decision, note);

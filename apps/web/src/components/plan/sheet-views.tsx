@@ -5,7 +5,7 @@ import { PrintButton } from "@/components/ag/print-button";
 import { PageTitle } from "@/components/site/app-shell";
 import { ActionForm } from "@/components/ui/action-form";
 import { Badge, Card } from "@/components/ui/card";
-import { Select, Textarea } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { commissionBudget, SHEET_STATUS, sheetAccess } from "@/lib/project-sheets";
 import { formatDate, formatDateTime } from "@/lib/utils";
@@ -118,14 +118,14 @@ export async function SheetPage({ a, back, content }: { a: Access; back: { href:
       {a.canDecide && (
         <Card className="print:hidden">
           <h2 className="mb-1 text-xl font-bold">Décision du bureau exécutif</h2>
-          <p className="mb-3 text-sm text-muted">« Valider » autorise le lancement de l'activité ; « À revoir » renvoie la fiche au responsable avec votre commentaire. Il est prévenu par e-mail.</p>
+          <p className="mb-3 text-sm text-muted">« Valider la fiche » autorise le lancement de l'activité ; « Renvoyer à revoir » rend la fiche au responsable avec votre commentaire. Il est prévenu par e-mail.</p>
+          {/* Deux boutons plutôt qu'une liste : après une erreur, le formulaire se remet à zéro et un choix « À revoir » serait perdu. */}
           <ActionForm action={decideSheetAction.bind(null, activity.id)}>
-            <Select label="Décision" name="decision" defaultValue="VALIDEE" className="max-w-xs">
-              <option value="VALIDEE">Valider la fiche</option>
-              <option value="A_REVOIR">À revoir</option>
-            </Select>
-            <Textarea label="Commentaire (obligatoire pour « À revoir »)" name="note" maxLength={1000} className="[&_textarea]:min-h-20" />
-            <SubmitButton className="self-start">Enregistrer la décision</SubmitButton>
+            <Textarea label="Commentaire (obligatoire pour « Renvoyer à revoir »)" name="note" maxLength={1000} className="[&_textarea]:min-h-20" />
+            <span className="flex flex-wrap gap-3">
+              <SubmitButton name="decision" value="VALIDEE">Valider la fiche</SubmitButton>
+              <SubmitButton name="decision" value="A_REVOIR" variant="outline">Renvoyer à revoir</SubmitButton>
+            </span>
           </ActionForm>
         </Card>
       )}
