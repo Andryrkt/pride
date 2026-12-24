@@ -41,7 +41,7 @@ async function addEntry(page, { title, kind, day, endDay, visibility }) {
   await form.getByLabel("Intitulé").fill(title);
   await form.getByLabel("Type").selectOption({ label: kind });
   await form.getByLabel("Visible par").selectOption({ label: visibility });
-  await form.getByLabel("Date", { exact: true }).fill(day);
+  await form.getByLabel("Date").fill(day);
   if (endDay) await form.getByLabel("Jusqu'au (facultatif)").fill(endDay);
   await form.getByRole("button", { name: "Ajouter au calendrier" }).click();
   await form.getByText("Rendez-vous ajouté au calendrier.").waitFor();
@@ -70,7 +70,7 @@ try {
   const form = coord.locator("form", { has: coord.getByRole("button", { name: "Ajouter au calendrier" }) });
   await form.getByLabel("Intitulé").fill(`Hors année ${run} (fictif)`);
   await form.getByLabel("Type").selectOption({ label: "Échéance" });
-  await form.getByLabel("Date", { exact: true }).evaluate((el, d) => { el.removeAttribute("max"); el.value = d; }, `${year + 1}-02-01`);
+  await form.getByLabel("Date").evaluate((el, d) => { el.removeAttribute("max"); el.value = d; }, `${year + 1}-02-01`);
   await form.getByRole("button", { name: "Ajouter au calendrier" }).click();
   await form.getByText(`La date doit tomber en ${year}.`).waitFor();
   log("date hors de l'année refusée par le serveur");
