@@ -227,6 +227,19 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     links: [{ label: "Organigramme et missions", href: "/dirigeants/organigramme" }],
   },
   {
+    slug: "fiches-projet",
+    title: "Valider les fiches de projet",
+    summary: "Chaque activité du plan d'action est préparée dans une fiche de projet par son responsable. Le bureau exécutif la valide avant le lancement de l'activité.",
+    steps: [
+      { text: "Ouvrez « Fiches de projet » dans le menu (pastille = fiches à valider ; un e-mail arrive aussi au bureau à chaque soumission). Le tableau donne, pour chaque activité du plan adopté de l'année, son responsable et l'état de sa fiche." },
+      { text: "Ouvrez une fiche soumise. Lisez les rubriques et le devis ; en haut, le budget adopté de la commission (prévu et reste) permet de comparer, avec une alerte si le devis dépasse le reste." },
+      { text: "Bureau exécutif : choisissez « Valider la fiche » ou « À revoir » (commentaire obligatoire), puis « Enregistrer la décision ». Le responsable est prévenu par e-mail. On ne valide pas la fiche d'une activité dont on est soi-même responsable." },
+      { text: "Le bureau peut aussi compléter une fiche en préparation. « Imprimer ou enregistrer en PDF » donne la fiche sur papier." },
+    ],
+    tips: ["Le devis d'une fiche est indicatif : les dépenses réelles passent toujours par une pièce de dépense signée et visée."],
+    links: [{ label: "Fiches de projet", href: "/dirigeants/fiches" }],
+  },
+  {
     slug: "commissions",
     title: "Commissions : responsables, équipes, demandes",
     summary: "Les responsables de commission sont désignés pour un an par le CA, le Coordonnateur ou l'administrateur.",

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DirigeantsLayout({ children }: { children: React.ReactNode }) {
   const v = await requireDirigeant();
-  const [[{ n }], [{ aids }], [{ offers }], [{ ideas }], [{ bugs }], [{ joins }], convs] = await Promise.all([
+  const [[{ n }], [{ aids }], [{ offers }], [{ ideas }], [{ bugs }], [{ joins }], convs, [{ sheets }]] = await Promise.all([
     db.select({ n: count() }).from(schema.applications).where(inArray(schema.applications.status, ["SOUMISE", "ENTRETIEN", "VOTE_CA", "AGREEE"])),
     db.select({ aids: count() }).from(schema.solidarityRequests).where(eq(schema.solidarityRequests.status, "DEMANDEE")),
     db.select({ offers: count() }).from(schema.offers).where(eq(schema.offers.status, "PROPOSEE")),
@@ -16,6 +16,7 @@ export default async function DirigeantsLayout({ children }: { children: React.R
     db.select({ bugs: count() }).from(schema.tickets).where(eq(schema.tickets.status, "NOUVEAU")),
     db.select({ joins: count() }).from(schema.commissionRequests).where(eq(schema.commissionRequests.status, "DEMANDEE")),
     db.query.conversations.findMany({ where: and(ne(schema.conversations.recipient, "ASSISTANT"), eq(schema.conversations.lastSender, "MEMBRE")) }),
+    db.select({ sheets: count() }).from(schema.projectSheets).where(eq(schema.projectSheets.status, "SOUMISE")),
   ]);
   return (
     <AppShell
@@ -36,6 +37,7 @@ export default async function DirigeantsLayout({ children }: { children: React.R
         { href: "/dirigeants/plan-action", label: "Plan d'action annuel" },
         { href: "/dirigeants/calendrier", label: "Calendrier général" },
         { href: "/dirigeants/organigramme", label: "Organigramme et missions" },
+        { href: "/dirigeants/fiches", label: "Fiches de projet", badge: v.isBureau ? sheets : 0 },
         { href: "/dirigeants/ag", label: "Assemblées générales" },
         { href: "/dirigeants/documents", label: "Documents officiels" },
         { href: "/dirigeants/actualites", label: "Actualités et événements" },

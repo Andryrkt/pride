@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { missionPeriodError, planMonths, calendarEntryError, planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
-import { applicationSchema, paymentRequestSchema } from "./schemas";
+import { projectSheetMissing, projectSheetTotals, missionPeriodError, planMonths, calendarEntryError, planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
+import { applicationSchema, paymentRequestSchema, projectSheetSchema } from "./schemas";
 
 describe("règles des statuts", () => {
   it("référence de transaction : espaces et casse ne cachent pas un doublon", () => {
@@ -216,5 +216,30 @@ describe("missions", () => {
     expect(missionPeriodError("2026-03-01", "2026-06-30")).toBeNull();
     expect(missionPeriodError("2026-06-30", "2026-03-01")).toBe("La date de fin est avant la date de début.");
     expect(missionPeriodError("hier", null)).toBe("Date inconnue.");
+  });
+});
+
+describe("fiche de projet", () => {
+  const empty = projectSheetSchema.parse({ steps: [], budget: [] });
+  it("brouillon vide accepté, rubriques manquantes listées", () => {
+    expect(empty.beneficiaries).toBeNull();
+    expect(projectSheetMissing(empty)).toEqual(["Contexte et justification", "Objectifs", "Public visé", "Date de début", "Déroulement (au moins une étape)", "Résultats attendus et indicateurs"]);
+  });
+  it("fiche complète", () => {
+    const full = projectSheetSchema.parse({ context: "c", objectives: "o", audience: "jeunes", startsOn: "2026-03-01", steps: [{ when: "mars", what: "atelier" }], budget: [], indicators: "80 participants" });
+    expect(projectSheetMissing(full)).toEqual([]);
+  });
+  it("dates et lignes contrôlées", () => {
+    expect(projectSheetSchema.safeParse({ steps: [], budget: [], startsOn: "2026-05-01", endsOn: "2026-04-01" }).success).toBe(false);
+    expect(projectSheetSchema.safeParse({ steps: [], budget: [{ direction: "DEPENSE", label: "x", quantity: 0, unitPrice: 10 }] }).success).toBe(false);
+    expect(projectSheetSchema.safeParse({ steps: [], budget: [{ direction: "DEPENSE", label: "x", quantity: 1, unitPrice: 10.5 }] }).success).toBe(false);
+  });
+  it("totaux du devis", () => {
+    expect(projectSheetTotals([
+      { direction: "DEPENSE", label: "Tissu", quantity: 2.5, unitPrice: 8_000 },
+      { direction: "DEPENSE", label: "Salle", quantity: 1, unitPrice: 30_000 },
+      { direction: "RECETTE", label: "Participations", quantity: 20, unitPrice: 2_000 },
+    ])).toEqual({ depenses: 50_000, recettes: 40_000, solde: -10_000 });
+    expect(projectSheetTotals([])).toEqual({ depenses: 0, recettes: 0, solde: 0 });
   });
 });

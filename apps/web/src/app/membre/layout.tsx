@@ -1,4 +1,4 @@
-import { count, db, eq, gte, schema } from "@pride/db";
+import { and, count, db, eq, gte, isNotNull, schema } from "@pride/db";
 import { AppShell } from "@/components/site/app-shell";
 import { requireMember } from "@/lib/session";
 import { newPostsSince } from "@/lib/utils";
@@ -9,9 +9,11 @@ export const dynamic = "force-dynamic";
 export default async function MemberLayout({ children }: { children: React.ReactNode }) {
   const v = await requireMember();
   const m = v.member;
-  const [[{ news }], convs] = await Promise.all([
+  const [[{ news }], convs, [{ tasks }]] = await Promise.all([
     db.select({ news: count() }).from(schema.posts).where(gte(schema.posts.publishedAt, newPostsSince())),
     db.query.conversations.findMany({ where: eq(schema.conversations.memberId, m.id) }),
+    // Missions sur une activité du plan : le membre a des fiches de projet à préparer.
+    db.select({ tasks: count() }).from(schema.missions).where(and(eq(schema.missions.memberId, m.id), isNotNull(schema.missions.activityId))),
   ]);
   return (
     <AppShell
@@ -35,6 +37,7 @@ export default async function MemberLayout({ children }: { children: React.React
         ...(v.isDirigeant ? [{ href: "/dirigeants", label: "Espace dirigeants" }] : []),
         ...(v.isDirigeant || v.isComptable ? [{ href: "/finances", label: "Finances" }] : []),
         ...(v.commissionIds.length ? [{ href: "/membre/budget", label: "Budget de ma commission" }] : []),
+        ...(tasks || v.commissionIds.length ? [{ href: "/membre/fiches", label: "Mes fiches de projet" }] : []),
       ]}
     >
       {children}

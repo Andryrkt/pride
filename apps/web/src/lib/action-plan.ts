@@ -127,8 +127,9 @@ export async function adoptPlan(planId: string, meetingDate: Date, actorId: stri
       .where(and(eq(schema.actionPlans.id, planId), eq(schema.actionPlans.status, "BROUILLON")))
       .returning();
     if (!row) throw new PlanError("Ce plan vient d'être adopté par quelqu'un d'autre.");
-    // Plan révisé : les missions des activités reprises passent sur leur copie ; celles d'une activité retirée restent sur l'ancienne version.
+    // Plan révisé : les missions et la fiche de projet des activités reprises passent sur leur copie ; celles d'une activité retirée restent sur l'ancienne version.
     await tx.execute(sql`update missions m set activity_id = a.id from action_plan_activities a where a.plan_id = ${planId} and a.copied_from_id = m.activity_id`);
+    await tx.execute(sql`update project_sheets f set activity_id = a.id from action_plan_activities a where a.plan_id = ${planId} and a.copied_from_id = f.activity_id`);
     return row;
   });
 }

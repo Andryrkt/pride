@@ -1,3 +1,4 @@
+import type { ProjectSheet } from "./schemas";
 import { MONTH_NAMES, BUDGET_CATEGORIES, type BudgetCategory, AIDE_SOLIDARITE, AG_CATEGORIES_VOTANTES, AG_DELAI_CONVOCATION_JOURS, PART_SECTION, TARIFS, type Majorite, type SolidariteConcerne, type MemberCategory } from "./constants";
 
 /** Format « 10 000 Ar ». */
@@ -287,4 +288,24 @@ export function missionPeriodError(startsOn: string | null, endsOn: string | nul
   if ((startsOn && !iso.test(startsOn)) || (endsOn && !iso.test(endsOn))) return "Date inconnue.";
   if (startsOn && endsOn && endsOn < startsOn) return "La date de fin est avant la date de début.";
   return null;
+}
+
+/** Ce qui manque à une fiche de projet pour être soumise au bureau (libellés des rubriques), vide si elle est complète. */
+export function projectSheetMissing(s: ProjectSheet): string[] {
+  const missing: string[] = [];
+  if (!s.context) missing.push("Contexte et justification");
+  if (!s.objectives) missing.push("Objectifs");
+  if (!s.audience) missing.push("Public visé");
+  if (!s.startsOn) missing.push("Date de début");
+  if (!s.steps.length) missing.push("Déroulement (au moins une étape)");
+  if (!s.indicators) missing.push("Résultats attendus et indicateurs");
+  return missing;
+}
+
+/** Totaux du devis d'une fiche de projet (ariary, arrondis ligne par ligne). */
+export function projectSheetTotals(budget: ProjectSheet["budget"]) {
+  const total = (d: "DEPENSE" | "RECETTE") => budget.filter((l) => l.direction === d).reduce((sum, l) => sum + Math.round(l.quantity * l.unitPrice), 0);
+  const depenses = total("DEPENSE");
+  const recettes = total("RECETTE");
+  return { depenses, recettes, solde: recettes - depenses };
 }
