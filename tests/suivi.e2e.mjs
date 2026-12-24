@@ -41,6 +41,15 @@ async function login(email, home = "/membre") {
 }
 const one = async (q, p) => (await db.query(q, p)).rows[0];
 const followUp = () => one("select * from activity_follow_ups where activity_id = $1", [created.activity]);
+// Attend qu'une condition sur la base soit vraie (le message « Suivi enregistré. » reste affiché d'un envoi à l'autre).
+async function until(check, what) {
+  for (let i = 0; i < 60; i++) {
+    const row = await followUp();
+    if (row && check(row)) return row;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  fail(`${what} : ${JSON.stringify(await followUp())}`);
+}
 const badge = (page, text) => page.locator("span", { hasText: new RegExp(`^${text}$`) }).first();
 
 try {
@@ -76,9 +85,7 @@ try {
   await leader.getByLabel("Résultats obtenus").fill("17 jardiniers formés, 2 potagers créés (fictif).");
   await leader.getByLabel("Difficultés rencontrées").fill("Pluies tardives (fictif).");
   await leader.getByRole("button", { name: "Enregistrer le suivi" }).click();
-  await leader.getByText("Suivi enregistré.").waitFor();
-  const done = await followUp();
-  if (done.status !== "REALISEE" || done.progress !== 100 || done.participants !== 17) fail(`suivi mal enregistré : ${JSON.stringify(done)}`);
+  await until((r) => r.status === "REALISEE" && r.progress === 100 && r.participants === 17 && r.done_on !== null, "suivi « réalisée » mal enregistré");
   if (await leader.getByText("Appréciation du bureau exécutif").count()) fail("le responsable peut apprécier son activité");
   log("responsable : suivi en cours (40 %), puis réalisée le 14/06 avec 17 participants et les résultats ; pas d'appréciation");
 
