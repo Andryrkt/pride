@@ -185,6 +185,20 @@ export const GUIDE_DIRIGEANTS: GuidePage[] = [
     links: [{ label: "Documents officiels", href: "/dirigeants/documents" }],
   },
   {
+    slug: "plan-action",
+    title: "Préparer et adopter le plan d'action annuel",
+    summary: "Le plan d'action fixe les objectifs de l'année et les activités qui les servent. Le bureau exécutif le prépare, le conseil d'administration l'adopte, puis les membres le consultent.",
+    steps: [
+      { text: "Ouvrez « Plan d'action annuel » dans le menu et choisissez l'année. Coordonnateur, Secrétaire générale ou Trésorier : « Préparer le plan d'action »." },
+      { text: "Ajoutez d'abord les objectifs de l'année (ce que l'association veut atteindre), puis les activités de chaque objectif : intitulé, catégorie (formation, projets, solidarité, vie associative, communication, partenariats et moyens), commission qui la porte (ou le bureau exécutif), période (mois de début et de fin) et résultat attendu." },
+      { text: "« Modifier » sous un objectif ou une activité corrige le texte ou rattache l'activité à un autre objectif. Un objectif ne se retire que s'il n'a plus d'activité." },
+      { text: "Membre du CA : après la réunion du conseil, indiquez sa date et cliquez sur « Adopter le plan d'action ». Chaque objectif doit avoir au moins une activité. Le plan est alors verrouillé et visible de tous les membres (« Plan d'action » dans leur espace)." },
+      { text: "Pour changer un plan adopté : « Préparer un plan révisé ». Il reprend les objectifs et les activités du plan en vigueur ; une fois adopté, il remplace l'ancienne version, qui reste dans l'historique." },
+    ],
+    tips: ["La période des activités servira au calendrier annuel, et le résultat attendu au suivi et à l'évaluation de fin d'année.", "Chaque ajout, modification, retrait et adoption est tracé."],
+    links: [{ label: "Plan d'action annuel", href: "/dirigeants/plan-action" }],
+  },
+  {
     slug: "commissions",
     title: "Commissions : responsables, équipes, demandes",
     summary: "Les responsables de commission sont désignés pour un an par le CA, le Coordonnateur ou l'administrateur.",

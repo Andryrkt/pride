@@ -118,6 +118,10 @@ export const canEditBudgetLine = (v: NonNullable<Viewer>, commissionId: string |
 /** Adoption du budget : conseil d'administration. */
 export const canAdoptBudget = (v: NonNullable<Viewer>) => v.isCA;
 
+/** Plan d'action annuel : préparé par le bureau exécutif (Coordonnateur, Secrétaire générale, Trésorier), adopté par le CA. */
+export const canPreparePlan = (v: NonNullable<Viewer>) => v.isBureau;
+export const canAdoptPlan = (v: NonNullable<Viewer>) => v.isCA;
+
 export async function requireFinances() {
   const v = await requireMember();
   if (!v.isDirigeant && !v.isComptable) redirect("/membre");

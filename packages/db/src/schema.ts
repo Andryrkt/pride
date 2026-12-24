@@ -906,6 +906,70 @@ export const expenses = pgTable(
   (t) => [uniqueIndex("expenses_aid_uq").on(t.solidarityRequestId).where(sql`status <> 'REJETEE'`), index("expenses_status_idx").on(t.status)],
 );
 
+// ---------------------------------------------------------------------------
+// Plan d'action annuel : objectifs et activités, préparé par le bureau exécutif, adopté par le CA
+// ---------------------------------------------------------------------------
+
+export const actionPlanStatus = pgEnum("action_plan_status", ["BROUILLON", "ADOPTE", "REMPLACE"]);
+
+/** Une version du plan d'une année ; comme le budget, un plan adopté ne change plus : on prépare un plan révisé. */
+export const actionPlans = pgTable(
+  "action_plans",
+  {
+    id: id(),
+    year: integer("year").notNull(),
+    version: integer("version").notNull(),
+    status: actionPlanStatus("status").notNull().default("BROUILLON"),
+    /** Date de la réunion du CA qui l'a adopté. */
+    adoptedOn: date("adopted_on", { mode: "date" }),
+    adoptedBy: text("adopted_by"),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("action_plans_year_version_uq").on(t.year, t.version), uniqueIndex("action_plans_draft_uq").on(t.year).where(sql`status = 'BROUILLON'`)],
+);
+
+export const actionPlanObjectives = pgTable(
+  "action_plan_objectives",
+  {
+    id: id(),
+    planId: text("plan_id")
+      .notNull()
+      .references(() => actionPlans.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description"),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("action_plan_objectives_plan_idx").on(t.planId)],
+);
+
+/** Activité prévue : une catégorie (`PLAN_CATEGORIES`), la commission qui la porte (vide = bureau exécutif), la période et le résultat attendu. */
+export const actionPlanActivities = pgTable(
+  "action_plan_activities",
+  {
+    id: id(),
+    planId: text("plan_id")
+      .notNull()
+      .references(() => actionPlans.id, { onDelete: "cascade" }),
+    objectiveId: text("objective_id")
+      .notNull()
+      .references(() => actionPlanObjectives.id),
+    category: text("category").notNull(),
+    title: text("title").notNull(),
+    description: text("description"),
+    commissionId: text("commission_id").references(() => commissions.id),
+    /** Mois de début et de fin (1 à 12) ; vides = période à préciser. */
+    startMonth: integer("start_month"),
+    endMonth: integer("end_month"),
+    /** Résultat attendu ou indicateur (ex. « 4 ateliers, 80 participants »). */
+    expectedResult: text("expected_result"),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("action_plan_activities_plan_idx").on(t.planId)],
+);
+
 export const auditLogs = pgTable("audit_logs", {
   id: id(),
   actorId: text("actor_id"),
@@ -1075,6 +1139,22 @@ export const budgetsRelations = relations(budgets, ({ many }) => ({
 export const budgetLinesRelations = relations(budgetLines, ({ one }) => ({
   budget: one(budgets, { fields: [budgetLines.budgetId], references: [budgets.id] }),
   commission: one(commissions, { fields: [budgetLines.commissionId], references: [commissions.id] }),
+}));
+
+export const actionPlansRelations = relations(actionPlans, ({ many }) => ({
+  objectives: many(actionPlanObjectives),
+  activities: many(actionPlanActivities),
+}));
+
+export const actionPlanObjectivesRelations = relations(actionPlanObjectives, ({ one, many }) => ({
+  plan: one(actionPlans, { fields: [actionPlanObjectives.planId], references: [actionPlans.id] }),
+  activities: many(actionPlanActivities),
+}));
+
+export const actionPlanActivitiesRelations = relations(actionPlanActivities, ({ one }) => ({
+  plan: one(actionPlans, { fields: [actionPlanActivities.planId], references: [actionPlans.id] }),
+  objective: one(actionPlanObjectives, { fields: [actionPlanActivities.objectiveId], references: [actionPlanObjectives.id] }),
+  commission: one(commissions, { fields: [actionPlanActivities.commissionId], references: [commissions.id] }),
 }));
 
 export const expensesRelations = relations(expenses, ({ one }) => ({
