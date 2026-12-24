@@ -49,3 +49,4 @@ jobs:
           node tests/inactivite.e2e.mjs
           node tests/aide.e2e.mjs
           node tests/plan-action.e2e.mjs
+          node tests/calendrier.e2e.mjs

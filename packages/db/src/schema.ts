@@ -970,6 +970,32 @@ export const actionPlanActivities = pgTable(
   (t) => [index("action_plan_activities_plan_idx").on(t.planId)],
 );
 
+// ---------------------------------------------------------------------------
+// Calendrier général annuel : rendez-vous saisis par le bureau (le reste vient du plan, des actualités et des AG)
+// ---------------------------------------------------------------------------
+
+/** MEMBRES : visible de tous les membres · DIRIGEANTS : rendez-vous interne, visible des dirigeants seuls. */
+export const calendarVisibility = pgEnum("calendar_visibility", ["MEMBRES", "DIRIGEANTS"]);
+
+/** Rendez-vous qui n'existe nulle part ailleurs : réunion du CA ou du bureau, échéance, fête… (`CALENDAR_KINDS`). */
+export const calendarEntries = pgTable(
+  "calendar_entries",
+  {
+    id: id(),
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    /** Dernier jour d'un rendez-vous sur plusieurs jours (vide = un seul jour). */
+    endDay: date("end_day", { mode: "string" }),
+    location: text("location"),
+    details: text("details"),
+    visibility: calendarVisibility("visibility").notNull().default("MEMBRES"),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("calendar_entries_day_idx").on(t.day)],
+);
+
 export const auditLogs = pgTable("audit_logs", {
   id: id(),
   actorId: text("actor_id"),

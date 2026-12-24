@@ -121,6 +121,8 @@ export const canAdoptBudget = (v: NonNullable<Viewer>) => v.isCA;
 /** Plan d'action annuel : préparé par le bureau exécutif (Coordonnateur, Secrétaire générale, Trésorier), adopté par le CA. */
 export const canPreparePlan = (v: NonNullable<Viewer>) => v.isBureau;
 export const canAdoptPlan = (v: NonNullable<Viewer>) => v.isCA;
+/** Calendrier général : rendez-vous (réunions, échéances, fêtes) saisis par le bureau exécutif. */
+export const canManageCalendar = (v: NonNullable<Viewer>) => v.isBureau;
 
 export async function requireFinances() {
   const v = await requireMember();

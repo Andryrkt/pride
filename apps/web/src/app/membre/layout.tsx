@@ -27,6 +27,7 @@ export default async function MemberLayout({ children }: { children: React.React
         { href: "/membre/competences", label: "Compétences et commissions" },
         { href: "/membre/ag", label: "Assemblée générale" },
         { href: "/membre/plan-action", label: "Plan d'action" },
+        { href: "/membre/calendrier", label: "Calendrier" },
         { href: "/membre/messages", label: "Messagerie", badge: convs.filter(unreadForMember).length },
       ]}
       extra={[
