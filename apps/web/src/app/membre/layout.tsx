@@ -22,17 +22,32 @@ export default async function MemberLayout({ children }: { children: React.React
       initials={(m.firstNames[0] ?? "") + (m.lastName[0] ?? "")}
       photo={m.photoKey ? `/api/photo/${m.id}?v=${encodeURIComponent(m.photoKey)}` : null}
       nav={[
-        { href: "/membre", label: "Tableau de bord" },
-        { href: "/membre/actualites", label: "Actualités", badge: news },
-        { href: "/membre/cotisations", label: "Mes cotisations" },
-        { href: "/membre/formations", label: "Apprendre", also: ["/membre/ressources", "/membre/discipline", "/membre/mon-budget"] },
-        { href: "/membre/competences", label: "Compétences et commissions" },
-        { href: "/membre/ag", label: "Assemblée générale" },
-        { href: "/membre/plan-action", label: "Plan d'action" },
-        { href: "/membre/calendrier", label: "Calendrier" },
-        { href: "/membre/organisation", label: "Organisation et missions" },
-        { href: "/membre/bilan", label: "Bilan des activités" },
-        { href: "/membre/messages", label: "Messagerie", badge: convs.filter(unreadForMember).length },
+        { items: [{ href: "/membre", label: "Tableau de bord" }] },
+        {
+          title: "Mon adhésion",
+          items: [
+            { href: "/membre/cotisations", label: "Mes cotisations" },
+            { href: "/membre/messages", label: "Messagerie", badge: convs.filter(unreadForMember).length },
+            { href: "/membre/actualites", label: "Actualités", badge: news },
+          ],
+        },
+        {
+          title: "Apprendre et participer",
+          items: [
+            { href: "/membre/formations", label: "Apprendre", also: ["/membre/ressources", "/membre/discipline", "/membre/mon-budget"] },
+            { href: "/membre/competences", label: "Compétences et commissions" },
+            { href: "/membre/ag", label: "Assemblée générale" },
+          ],
+        },
+        {
+          title: "L'association",
+          items: [
+            { href: "/membre/plan-action", label: "Plan d'action" },
+            { href: "/membre/calendrier", label: "Calendrier" },
+            { href: "/membre/organisation", label: "Organisation et missions" },
+            { href: "/membre/bilan", label: "Bilan des activités" },
+          ],
+        },
       ]}
       extra={[
         ...(v.isDirigeant ? [{ href: "/dirigeants", label: "Espace dirigeants" }] : []),

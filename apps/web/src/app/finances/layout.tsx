@@ -14,15 +14,25 @@ export default async function FinancesLayout({ children }: { children: React.Rea
       initials={(v.member.firstNames[0] ?? "") + (v.member.lastName[0] ?? "")}
       photo={v.member.photoKey ? `/api/photo/${v.member.id}?v=${encodeURIComponent(v.member.photoKey)}` : null}
       nav={[
-        { href: "/finances", label: "Tableau de bord" },
-        { href: "/finances/journal", label: "Journal comptable" },
-        { href: "/finances/livre", label: "Livre comptable" },
-        { href: "/finances/budget", label: "Budget" },
-        { href: "/finances/depenses", label: "Dépenses à viser" },
-        { href: "/finances/verifier", label: "Paiements à vérifier" },
-        { href: "/finances/encaisser", label: "Encaisser en espèces" },
-        { href: "/finances/paiements", label: "Paiements et retards" },
-        { href: "/finances/numeros", label: "Numéros mobile money" },
+        { items: [{ href: "/finances", label: "Tableau de bord" }] },
+        {
+          title: "Comptabilité",
+          items: [
+            { href: "/finances/journal", label: "Journal comptable" },
+            { href: "/finances/livre", label: "Livre comptable" },
+            { href: "/finances/budget", label: "Budget" },
+          ],
+        },
+        {
+          title: "Encaissements",
+          items: [
+            { href: "/finances/verifier", label: "Paiements à vérifier" },
+            { href: "/finances/encaisser", label: "Encaisser en espèces" },
+            { href: "/finances/paiements", label: "Paiements et retards" },
+            { href: "/finances/numeros", label: "Numéros mobile money" },
+          ],
+        },
+        { title: "Dépenses", items: [{ href: "/finances/depenses", label: "Dépenses à viser" }] },
       ]}
       extra={[...(v.isDirigeant ? [{ href: "/dirigeants", label: "Espace dirigeants" }] : []), { href: "/membre", label: "Mon espace membre" }]}
     >

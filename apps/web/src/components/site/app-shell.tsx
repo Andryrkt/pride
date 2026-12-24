@@ -11,8 +11,10 @@ import { IdleLogout } from "./idle-logout";
 
 /** `also` : autres adresses où l'entrée reste en surbrillance (ex. les onglets de « Apprendre »). */
 export type NavItem = { href: string; label: string; badge?: number; also?: string[] };
+/** Groupe du menu : un titre (facultatif, ex. « Pilotage ») et ses entrées ; un groupe sans entrée n'est pas affiché. */
+export type NavSection = { title?: string; items: NavItem[] };
 
-export async function AppShell({ space, dark, nav, userName, initials, photo, extra, children }: { space: string; dark?: boolean; nav: NavItem[]; userName: string; initials: string; photo?: string | null; extra?: NavItem[]; children: React.ReactNode }) {
+export async function AppShell({ space, dark, nav, userName, initials, photo, extra, children }: { space: string; dark?: boolean; nav: NavSection[]; userName: string; initials: string; photo?: string | null; extra?: NavItem[]; children: React.ReactNode }) {
   return (
     <MenuProvider>
     <div className="min-h-screen bg-paper print:bg-white">
@@ -26,9 +28,20 @@ export async function AppShell({ space, dark, nav, userName, initials, photo, ex
       </header>
       <div className="mx-auto flex max-w-[1320px] flex-wrap gap-7 px-4 py-7 sm:px-6 print:block print:p-0">
         <SideNav initialClosed={(await cookies()).get(MENU_COOKIE)?.value === "1"}>
-          {nav.map((n) => (
-            <NavLink key={n.href} {...n} />
-          ))}
+          {nav
+            .filter((section) => section.items.length)
+            .map((section, i) =>
+              section.title ? (
+                <div key={section.title} role="group" aria-labelledby={`menu-groupe-${i}`} className="flex flex-col gap-1">
+                  {/* Titre du groupe ; menu replié sur grand écran : un simple trait à la place. */}
+                  <p id={`menu-groupe-${i}`} className="mt-3 px-3.5 pb-0.5 text-[11.5px] font-bold tracking-wider text-muted uppercase group-data-[closed=true]:lg:sr-only">{section.title}</p>
+                  <hr className="my-1 hidden border-line group-data-[closed=true]:lg:block" aria-hidden />
+                  {section.items.map((n) => <NavLink key={n.href} {...n} />)}
+                </div>
+              ) : (
+                section.items.map((n) => <NavLink key={n.href} {...n} />)
+              ),
+            )}
           <hr className="my-2 border-line" />
           {extra?.map((n) => <NavLink key={n.href} {...n} />)}
           <Link href="/aide" className={cn("flex items-center gap-3 rounded-xl px-3.5 py-2.5 font-medium text-[#2b3832] hover:bg-[#e9eee8]")}><CircleHelp className="size-5 shrink-0" aria-hidden /><span className={NAV_LABEL}>Aide</span></Link>
