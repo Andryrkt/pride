@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planMonths, calendarEntryError, planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
+import { missionPeriodError, planMonths, calendarEntryError, planPeriodError, planPeriodLabel, normalizeReference, youtubeId, budgetSummary, shiftMonth, addDays, habitStreak, localDay, weekStart, assistantIntent, solidarityAmount, normalizePhone, agCanDeliberate, agrementAdopted, canVoteAtAG, convocationDelay, resolutionAdopted, voteValid, exclusionAdopted, formatAriary, isMinor, mandateActive, mandateEnd, memberNumber, periodsBetween, quorumAG, sectionSplit } from "./rules";
 import { applicationSchema, paymentRequestSchema } from "./schemas";
 
 describe("règles des statuts", () => {
@@ -205,5 +205,16 @@ describe("calendrier général", () => {
     expect(calendarEntryError("2026-03-14", "2026-03-10", 2026)).toBe("La date de fin est avant la date de début.");
     expect(calendarEntryError("2026-03-01", "2026-05-01", 2026)).toBe("Un rendez-vous dure au plus 31 jours.");
     expect(calendarEntryError("2026-03-14", "abc", 2026)).toBe("Date de fin inconnue.");
+  });
+});
+
+describe("missions", () => {
+  it("période facultative", () => {
+    expect(missionPeriodError(null, null)).toBeNull();
+    expect(missionPeriodError("2026-03-01", null)).toBeNull();
+    expect(missionPeriodError(null, "2026-06-30")).toBeNull();
+    expect(missionPeriodError("2026-03-01", "2026-06-30")).toBeNull();
+    expect(missionPeriodError("2026-06-30", "2026-03-01")).toBe("La date de fin est avant la date de début.");
+    expect(missionPeriodError("hier", null)).toBe("Date inconnue.");
   });
 });

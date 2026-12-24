@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, db, eq, gte, inArray, isNull, lte, or, schema } from "@pride/db";
+import { and, count, db, eq, gte, inArray, isNull, lte, notExists, or, schema } from "@pride/db";
 import type { MandateRole } from "@pride/shared";
 import { DOCUMENT_TYPES, missingDocuments } from "./documents";
 import { expenseList } from "./finances";
@@ -37,7 +37,7 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
   const now = new Date();
   const monthAgo = new Date(now.getTime() - 30 * 86_400_000);
 
-  const [applications, assemblies, exclusions, convs, [{ aids }], [{ offers }], [{ ideas }], [{ bugs }], [{ joins }], expenses, drafts, treasurer, pieces, planDrafts] = await Promise.all([
+  const [applications, assemblies, exclusions, convs, [{ aids }], [{ offers }], [{ ideas }], [{ bugs }], [{ joins }], expenses, drafts, treasurer, pieces, planDrafts, unassigned] = await Promise.all([
     db.select({ status: schema.applications.status, n: count() }).from(schema.applications).where(inArray(schema.applications.status, ["SOUMISE", "ENTRETIEN", "VOTE_CA", "AGREEE"])).groupBy(schema.applications.status),
     db.query.assemblies.findMany({ where: or(inArray(schema.assemblies.status, ["PREPARATION", "CONVOQUEE", "EN_SEANCE"]), and(eq(schema.assemblies.status, "CLOTUREE"), gte(schema.assemblies.closedAt, monthAgo))) }),
     db.query.exclusionProcedures.findMany({ where: eq(schema.exclusionProcedures.status, "OUVERTE"), with: { member: true } }),
@@ -52,6 +52,12 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
     db.query.mandates.findFirst({ where: and(eq(schema.mandates.role, "TRESORIER"), lte(schema.mandates.startsAt, now), or(isNull(schema.mandates.endsAt), gte(schema.mandates.endsAt, now))) }),
     tres ? expenseList() : null,
     db.query.actionPlans.findMany({ where: eq(schema.actionPlans.status, "BROUILLON") }),
+    // Activités du plan adopté de l'année en cours sans responsable.
+    db
+      .select({ n: count() })
+      .from(schema.actionPlanActivities)
+      .innerJoin(schema.actionPlans, eq(schema.actionPlans.id, schema.actionPlanActivities.planId))
+      .where(and(eq(schema.actionPlans.status, "ADOPTE"), eq(schema.actionPlans.year, now.getFullYear()), notExists(db.select({ id: schema.missions.id }).from(schema.missions).where(and(eq(schema.missions.activityId, schema.actionPlanActivities.id), eq(schema.missions.role, "RESPONSABLE")))))),
   ]);
   const missing = sg ? await missingDocuments() : [];
   const [[{ declared }], [{ numbers }]] = await Promise.all([
@@ -95,6 +101,8 @@ export async function leaderTodos(v: NonNullable<Viewer>): Promise<Todo[]> {
 
   if (coord) {
     add(joins, { title: `${plural(joins, "demande", "demandes")} d'entrée en commission`, ref: "Accepter ou refuser sur la page de la commission", href: "/dirigeants/commissions", cta: "Ouvrir" });
+    const noLead = unassigned[0]?.n ?? 0;
+    add(v.roles.includes("COORDONNATEUR") && noLead, { title: `${plural(noLead, "activité", "activités")} du plan sans responsable`, ref: "Confier chaque activité à un membre", href: "/dirigeants/organigramme#missions", cta: "Attribuer" });
     for (const p of planDrafts) add(v.roles.includes("COORDONNATEUR"), { title: `Compléter le plan d'action ${p.year}`, ref: "Objectifs et activités, avant l'adoption par le CA", href: `/dirigeants/plan-action?annee=${p.year}`, cta: "Ouvrir" });
     for (const b of drafts) add(v.roles.includes("COORDONNATEUR"), { title: `Compléter le budget ${b.year}`, ref: "Lignes générales et lignes des commissions", href: `/finances/budget?annee=${b.year}`, cta: "Ouvrir" });
     add(unread("COORDONNATEUR"), { title: `${plural(unread("COORDONNATEUR"), "message", "messages")} au Coordonnateur`, ref: "Messagerie des membres", href: "/dirigeants/messages", cta: "Répondre" });

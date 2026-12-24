@@ -50,3 +50,4 @@ jobs:
           node tests/aide.e2e.mjs
           node tests/plan-action.e2e.mjs
           node tests/calendrier.e2e.mjs
+          node tests/organigramme.e2e.mjs

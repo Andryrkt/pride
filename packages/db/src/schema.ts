@@ -5,6 +5,7 @@
 import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   date,
   index,
   integer,
@@ -964,10 +965,51 @@ export const actionPlanActivities = pgTable(
     endMonth: integer("end_month"),
     /** Résultat attendu ou indicateur (ex. « 4 ateliers, 80 participants »). */
     expectedResult: text("expected_result"),
+    /** Activité du plan précédent dont celle-ci est la copie (plan révisé) : ses missions la suivent à l'adoption. */
+    copiedFromId: text("copied_from_id"),
     createdBy: text("created_by").notNull(),
     createdAt: createdAt(),
   },
   (t) => [index("action_plan_activities_plan_idx").on(t.planId)],
+);
+
+// ---------------------------------------------------------------------------
+// Organigramme et responsabilités : missions confiées aux membres
+// ---------------------------------------------------------------------------
+
+/** RESPONSABLE : porte l'activité ou la mission (un seul par activité) · APPUI : aide le responsable. */
+export const missionRole = pgEnum("mission_role", ["RESPONSABLE", "APPUI"]);
+
+/**
+ * Mission confiée à un membre : sur une activité du plan d'action adopté (`activityId`), ou mission libre hors plan (`title`).
+ * Attribuée par le bureau exécutif, ou par le responsable d'une commission pour sa commission et son équipe.
+ */
+export const missions = pgTable(
+  "missions",
+  {
+    id: id(),
+    year: integer("year").notNull(),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id),
+    role: missionRole("role").notNull().default("RESPONSABLE"),
+    activityId: text("activity_id").references(() => actionPlanActivities.id),
+    title: text("title"),
+    description: text("description"),
+    /** Commission de la mission libre (vide = bureau exécutif) ; pour une activité, c'est celle de l'activité. */
+    commissionId: text("commission_id").references(() => commissions.id),
+    startsOn: date("starts_on", { mode: "string" }),
+    endsOn: date("ends_on", { mode: "string" }),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("missions_member_idx").on(t.memberId),
+    index("missions_year_idx").on(t.year),
+    uniqueIndex("missions_activity_member_uq").on(t.activityId, t.memberId).where(sql`activity_id is not null`),
+    uniqueIndex("missions_activity_responsable_uq").on(t.activityId).where(sql`activity_id is not null and role = 'RESPONSABLE'`),
+    check("missions_activity_or_title", sql`activity_id is not null or title is not null`),
+  ],
 );
 
 // ---------------------------------------------------------------------------
@@ -1177,10 +1219,17 @@ export const actionPlanObjectivesRelations = relations(actionPlanObjectives, ({ 
   activities: many(actionPlanActivities),
 }));
 
-export const actionPlanActivitiesRelations = relations(actionPlanActivities, ({ one }) => ({
+export const actionPlanActivitiesRelations = relations(actionPlanActivities, ({ one, many }) => ({
+  missions: many(missions),
   plan: one(actionPlans, { fields: [actionPlanActivities.planId], references: [actionPlans.id] }),
   objective: one(actionPlanObjectives, { fields: [actionPlanActivities.objectiveId], references: [actionPlanObjectives.id] }),
   commission: one(commissions, { fields: [actionPlanActivities.commissionId], references: [commissions.id] }),
+}));
+
+export const missionsRelations = relations(missions, ({ one }) => ({
+  member: one(members, { fields: [missions.memberId], references: [members.id] }),
+  activity: one(actionPlanActivities, { fields: [missions.activityId], references: [actionPlanActivities.id] }),
+  commission: one(commissions, { fields: [missions.commissionId], references: [commissions.id] }),
 }));
 
 export const expensesRelations = relations(expenses, ({ one }) => ({
