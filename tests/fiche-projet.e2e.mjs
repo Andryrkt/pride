@@ -79,11 +79,26 @@ try {
   await leader.getByLabel("Quantité (ligne 1)").fill("2,5");
   await leader.getByLabel("Prix unitaire Ar (ligne 1)").fill("8000");
   await leader.getByText("Dépenses : 20 000 Ar · recettes : 0 Ar · solde : -20 000 Ar").waitFor();
-  await save(leader);
+  await leader.getByRole("button", { name: "Ajouter une ligne" }).click();
+  await leader.getByLabel("Sens (ligne 2)").selectOption("RECETTE");
+  await leader.getByLabel("Libellé (ligne 2)").fill("Participation des familles");
+  await leader.getByLabel("Prix unitaire Ar (ligne 2)").fill("5000");
+  await leader.getByRole("button", { name: "Enregistrer la fiche" }).click();
+  // « Fiche enregistrée. » est déjà affiché depuis le premier envoi : on attend la ligne en base, puis la fin de l'envoi.
+  for (let i = 0; ; i++) {
+    const row = await one("select content from project_sheets where activity_id = $1", [created.activity]);
+    if (row?.content?.budget?.length === 2) break;
+    if (i >= 60) fail("la ligne de recette n'est pas enregistrée");
+    await leader.waitForTimeout(500);
+  }
+  await leader.getByRole("button", { name: "Enregistrer la fiche", disabled: false }).waitFor();
+  // Après l'enregistrement, la ligne de recette doit rester affichée « Recette » (pas de remise à zéro du formulaire).
+  if ((await leader.getByLabel("Sens (ligne 2)").inputValue()) !== "RECETTE") fail("la ligne de recette réaffiche « Dépense » après l'enregistrement");
+  await leader.getByText("Dépenses : 20 000 Ar · recettes : 5 000 Ar · solde : -15 000 Ar").waitFor();
   await leader.getByRole("button", { name: "Soumettre la fiche au bureau" }).click();
   await badge(leader, "Soumise au bureau").waitFor();
   if (await leader.getByRole("button", { name: "Enregistrer la fiche" }).count()) fail("la fiche soumise reste modifiable");
-  log("responsable : fiche remplie (devis 2,5 × 8 000 = 20 000 Ar), refus si incomplète, puis soumise et verrouillée");
+  log("responsable : fiche remplie (devis 2,5 × 8 000 = 20 000 Ar, recette de 5 000 Ar restée « Recette » après l'enregistrement), refus si incomplète, puis soumise et verrouillée");
 
   // 2. L'administrateur consulte sans décider
   const admin = await login("admin@pride.local");
